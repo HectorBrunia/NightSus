@@ -1,0 +1,105 @@
+import type { RoleId, TeamId } from './roles'
+
+export type PlayerId = string
+
+export interface RoomSettings {
+  /** null = automático: max(1, floor(n / 4)) */
+  ladrones: number | null
+  revealRoleOnDeath: boolean
+}
+
+export type Phase = 'lobby' | 'roles' | 'night' | 'day' | 'voting' | 'voteResult' | 'ended'
+
+export type ClientAction =
+  | { type: 'updateSettings'; settings: Partial<RoomSettings> }
+  | { type: 'start' }
+  | { type: 'ready' }
+  | { type: 'nightAction'; targetId: PlayerId }
+  | { type: 'openVoting' }
+  | { type: 'vote'; targetId: PlayerId | 'nadie' }
+  | { type: 'continueToNight' }
+  | { type: 'kick'; targetId: PlayerId }
+  | { type: 'playAgain' }
+
+export type ErrorCode =
+  | 'ROOM_NOT_FOUND'
+  | 'NAME_INVALID'
+  | 'NAME_TAKEN'
+  | 'ROOM_FULL'
+  | 'GAME_IN_PROGRESS'
+  | 'NOT_HOST'
+  | 'WRONG_PHASE'
+  | 'NOT_ENOUGH_PLAYERS'
+  | 'INVALID_SETTINGS'
+  | 'INVALID_TARGET'
+  | 'ALREADY_ACTED'
+  | 'DEAD_PLAYER'
+  | 'INVALID_TOKEN'
+  | 'NOT_IN_GAME'
+
+export const ERROR_MESSAGES: Record<ErrorCode, string> = {
+  ROOM_NOT_FOUND: 'No existe una sala con ese código.',
+  NAME_INVALID: 'Poné un nombre de hasta 20 letras.',
+  NAME_TAKEN: 'Ya hay alguien con ese nombre en la sala.',
+  ROOM_FULL: 'La sala está llena.',
+  GAME_IN_PROGRESS: 'La partida ya empezó.',
+  NOT_HOST: 'Solo el host puede hacer eso.',
+  WRONG_PHASE: 'Ahora no se puede hacer eso.',
+  NOT_ENOUGH_PLAYERS: 'Se necesitan al menos 5 jugadores.',
+  INVALID_SETTINGS: 'Esa configuración no es válida.',
+  INVALID_TARGET: 'No podés elegir a ese jugador.',
+  ALREADY_ACTED: 'Ya hiciste tu jugada.',
+  DEAD_PLAYER: 'Estás muerto: solo podés mirar.',
+  INVALID_TOKEN: 'Tu sesión ya no es válida.',
+  NOT_IN_GAME: 'No hay nadie con ese nombre en la partida.',
+}
+
+export interface PlayerSummary {
+  id: PlayerId
+  name: string
+  alive: boolean
+  connected: boolean
+  isHost: boolean
+  revealedRole: RoleId | null
+}
+
+export interface PlayerView {
+  code: string
+  phase: Phase
+  round: number
+  settings: RoomSettings
+  me: { id: PlayerId; name: string; roleId: RoleId | null; alive: boolean; isHost: boolean }
+  players: PlayerSummary[]
+  teammates: PlayerId[]
+  teammateTargets: Record<PlayerId, PlayerId>
+  myNightTarget: PlayerId | null
+  myVote: PlayerId | 'nadie' | null
+  blockedTargets: PlayerId[]
+  policeResults: { round: number; targetId: PlayerId; isLadron: boolean }[]
+  progress: { done: number; total: number } | null
+  lastNight: { killedId: PlayerId | null } | null
+  lastVote: { votes: Record<PlayerId, PlayerId | 'nadie'>; expelledId: PlayerId | null } | null
+  winner: { team: TeamId } | null
+  pendingRejoins: { requestId: string; name: string }[]
+}
+
+export type RoomAck = (
+  r: { ok: true; code: string; playerId: PlayerId; token: string } | { ok: false; error: ErrorCode },
+) => void
+export type ActionAck = (r: { ok: true } | { ok: false; error: ErrorCode }) => void
+export type RejoinAck = (r: { ok: true; requestId: string } | { ok: false; error: ErrorCode }) => void
+
+export interface ClientToServerEvents {
+  'room:create': (p: { name: string }, ack: RoomAck) => void
+  'room:join': (p: { code: string; name: string }, ack: RoomAck) => void
+  'room:resume': (p: { code: string; token: string }, ack: RoomAck) => void
+  'room:requestRejoin': (p: { code: string; name: string }, ack: RejoinAck) => void
+  'host:resolveRejoin': (p: { requestId: string; approve: boolean }, ack: ActionAck) => void
+  'game:action': (a: ClientAction, ack: ActionAck) => void
+}
+
+export interface ServerToClientEvents {
+  state: (v: PlayerView) => void
+  'rejoin:approved': (p: { code: string; playerId: PlayerId; token: string }) => void
+  'rejoin:rejected': () => void
+}
