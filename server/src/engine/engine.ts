@@ -1,0 +1,34 @@
+import { kickPlayer, setConnected, transferHost } from './admin'
+import { castVote, continueToNight, openVoting, playAgain } from './day'
+import { joinRoom, markReady, startGame, updateSettings } from './lobby'
+import { submitNightAction } from './night'
+import { ok, type GameAction, type GameState, type Result, type Rng } from './types'
+
+export function applyAction(s: GameState, a: GameAction, rng: Rng): Result {
+  switch (a.type) {
+    case 'join':
+      return joinRoom(s, { id: a.id, name: a.name })
+    case 'setConnected':
+      return ok(setConnected(s, a.playerId, a.connected))
+    case 'transferHost':
+      return ok(transferHost(s))
+    case 'updateSettings':
+      return updateSettings(s, a.actorId, a.settings)
+    case 'start':
+      return startGame(s, a.actorId, rng)
+    case 'ready':
+      return markReady(s, a.actorId)
+    case 'nightAction':
+      return submitNightAction(s, a.actorId, a.targetId, rng)
+    case 'openVoting':
+      return openVoting(s, a.actorId)
+    case 'vote':
+      return castVote(s, a.actorId, a.targetId)
+    case 'continueToNight':
+      return continueToNight(s, a.actorId)
+    case 'kick':
+      return kickPlayer(s, a.actorId, a.targetId, rng)
+    case 'playAgain':
+      return playAgain(s, a.actorId)
+  }
+}
