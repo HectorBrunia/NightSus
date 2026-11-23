@@ -2,7 +2,7 @@ import { kickPlayer, setConnected, transferHost } from './admin'
 import { castVote, continueToNight, openVoting, playAgain } from './day'
 import { joinRoom, markReady, startGame, updateSettings } from './lobby'
 import { submitNightAction } from './night'
-import { ok, type GameAction, type GameState, type Result, type Rng } from './types'
+import { fail, ok, type GameAction, type GameState, type Result, type Rng } from './types'
 
 export function applyAction(s: GameState, a: GameAction, rng: Rng): Result {
   switch (a.type) {
@@ -30,5 +30,8 @@ export function applyAction(s: GameState, a: GameAction, rng: Rng): Result {
       return kickPlayer(s, a.actorId, a.targetId, rng)
     case 'playAgain':
       return playAgain(s, a.actorId)
+    default:
+      // Mensajes malformados de un cliente no rompen el servidor.
+      return fail('WRONG_PHASE')
   }
 }

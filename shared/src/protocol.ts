@@ -102,4 +102,6 @@ export interface ServerToClientEvents {
   state: (v: PlayerView) => void
   'rejoin:approved': (p: { code: string; playerId: PlayerId; token: string }) => void
   'rejoin:rejected': () => void
+  /** El host te sacó de la sala en el lobby. */
+  kicked: () => void
 }
