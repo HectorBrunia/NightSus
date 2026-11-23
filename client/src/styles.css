@@ -50,15 +50,15 @@ button, input, select { font: inherit; color: inherit; }
   color: var(--text);
   transition: background-color 900ms ease, color 900ms ease;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
-/* El farol: un halo cálido arriba de la pantalla, solo de noche. */
+/* El farol: un halo cálido arriba de la pantalla, solo de noche. No sale del ancho de la pantalla. */
 .app::before {
   content: '';
   position: absolute;
-  inset: -30vh -20vw auto;
-  height: 70vh;
-  background: radial-gradient(closest-side, var(--farol-soft), transparent 70%);
+  inset: 0 0 auto;
+  height: 60vh;
+  background: radial-gradient(ellipse 85% 70% at 50% 0%, var(--farol-soft), transparent 75%);
   pointer-events: none;
   transition: opacity 900ms ease;
 }

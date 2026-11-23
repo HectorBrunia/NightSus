@@ -89,7 +89,8 @@ describe('viewFor', () => {
   it('el doctor ve a quién no puede salvar', () => {
     const s = setupNight()
     s.lastDoctorTarget = 'U2'
+    // El doctor puede salvarse a sí mismo; el pueblo no puede elegirse.
     expect(viewFor(s, 'D').blockedTargets).toEqual(['U2'])
-    expect(viewFor(s, 'U1').blockedTargets).toEqual([])
+    expect(viewFor(s, 'U1').blockedTargets).toEqual(['U1'])
   })
 })

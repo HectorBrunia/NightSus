@@ -30,7 +30,7 @@ export function viewFor(s: GameState, playerId: PlayerId): PlayerView {
   const hook = role?.night
   const blockedTargets =
     hook && me.alive
-      ? s.players.filter((p) => p.alive && p.id !== me.id && !hook.validTarget(s, me.id, p.id)).map((p) => p.id)
+      ? s.players.filter((p) => p.alive && !hook.validTarget(s, me.id, p.id)).map((p) => p.id)
       : []
 
   const alive = s.players.filter((p) => p.alive)
