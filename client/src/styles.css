@@ -1,0 +1,192 @@
+/* MafioOcchi — la pantalla cambia de luz con la fase: noche de farol, día de cielo. */
+:root {
+  --ink: #141b38; /* azul tinta: el cielo de noche */
+  --ink-2: #1f2850;
+  --ink-3: #2c3768;
+  --farol: #f4b740; /* luz de sodio de la calle: el único acento */
+  --farol-soft: rgba(244, 183, 64, 0.16);
+  --moon: #e9ecf7;
+  --muted: #9aa3c7;
+  --blood: #e2574c;
+  --sky: #dce8f4;
+  --sky-2: #c7d8ea;
+  --sky-ink: #16203f;
+  --sky-muted: #4c5a80;
+
+  --bg: var(--ink);
+  --surface: var(--ink-2);
+  --surface-2: var(--ink-3);
+  --text: var(--moon);
+  --text-muted: var(--muted);
+  --accent: var(--farol);
+  --accent-text: var(--ink);
+  --line: rgba(233, 236, 247, 0.12);
+
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --r-sm: 10px;
+  --r-lg: 18px;
+}
+
+.theme-day {
+  --bg: var(--sky);
+  --surface: #eef4fa;
+  --surface-2: var(--sky-2);
+  --text: var(--sky-ink);
+  --text-muted: var(--sky-muted);
+  --accent: var(--sky-ink);
+  --accent-text: var(--sky);
+  --line: rgba(22, 32, 63, 0.14);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ink); }
+body { font-family: var(--body); font-size: 17px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+
+.app {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 900ms ease, color 900ms ease;
+  position: relative;
+  overflow-x: hidden;
+}
+/* El farol: un halo cálido arriba de la pantalla, solo de noche. */
+.app::before {
+  content: '';
+  position: absolute;
+  inset: -30vh -20vw auto;
+  height: 70vh;
+  background: radial-gradient(closest-side, var(--farol-soft), transparent 70%);
+  pointer-events: none;
+  transition: opacity 900ms ease;
+}
+.theme-day::before { opacity: 0; }
+
+.page {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 16px calc(120px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.topbar { display: flex; justify-content: space-between; align-items: baseline; color: var(--text-muted); font-size: 15px; }
+.brand { font-family: var(--display); font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+
+h1, h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.02em; margin: 0; line-height: 1.05; }
+h1 { font-size: clamp(40px, 12vw, 56px); }
+h2 { font-size: 28px; }
+p { margin: 0; }
+.muted { color: var(--text-muted); }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 15px; color: var(--text-muted); }
+.input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 18px;
+}
+.input-code { text-transform: uppercase; letter-spacing: 0.3em; font-family: var(--display); font-weight: 800; }
+
+.btn {
+  appearance: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 15px 18px;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+  background: var(--surface-2);
+  color: var(--text);
+  width: 100%;
+  min-height: 52px;
+}
+.btn-primary { background: var(--accent); color: var(--accent-text); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-small { width: auto; min-height: 36px; padding: 6px 12px; font-size: 15px; }
+.btn-danger { background: transparent; color: var(--blood); border: 1px solid currentColor; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.or { text-align: center; color: var(--text-muted); }
+.error { color: var(--blood); font-weight: 700; }
+.notice { background: var(--surface); border-radius: var(--r-sm); padding: 12px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+
+/* Código de sala: la pieza grande del lobby */
+.code {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(64px, 22vw, 96px);
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  line-height: 1;
+}
+.qr { background: var(--moon); padding: 12px; border-radius: var(--r-sm); align-self: flex-start; line-height: 0; }
+
+.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+  min-height: 56px;
+}
+.row .name { flex: 1; }
+.row.dead .name { text-decoration: line-through; color: var(--text-muted); }
+.tag { font-size: 14px; color: var(--text-muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #5bc58a; flex: none; }
+.dot.off { background: var(--text-muted); opacity: 0.5; }
+
+/* Selector de jugadores: filas grandes, una sola elegida */
+.pick {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 14px 16px; min-height: 60px;
+  border-radius: var(--r-sm); border: 2px solid transparent;
+  background: var(--surface); text-align: left; cursor: pointer; font-size: 18px;
+}
+.pick + .pick { margin-top: 8px; }
+.pick[aria-pressed='true'] { border-color: var(--accent); }
+.pick:disabled { opacity: 0.35; cursor: not-allowed; }
+.pick .hint { margin-left: auto; font-size: 14px; color: var(--text-muted); }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: var(--surface-2); font-family: var(--display); font-weight: 800;
+}
+
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg) 30%);
+}
+.dock > * { max-width: 448px; margin: 0 auto; }
+
+.role-card {
+  border-radius: var(--r-lg);
+  padding: 28px 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.role-name { font-family: var(--display); font-weight: 800; font-size: clamp(48px, 15vw, 72px); color: var(--accent); line-height: 1; }
+
+.verdict { font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1.1; }
+.verdict.bad { color: var(--blood); }
+
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.toggle input { width: 24px; height: 24px; accent-color: var(--accent); }
+
+details.roster summary { cursor: pointer; color: var(--text-muted); padding: 8px 0; }
+
+.progress { color: var(--text-muted); font-size: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app, .app::before { transition: none; }
+}
