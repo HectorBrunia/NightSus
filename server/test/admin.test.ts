@@ -30,6 +30,27 @@ describe('sacar jugador y host', () => {
     expect(s.lastNight).toEqual({ killedId: 'U1' })
   })
 
+  it('si sacan al objetivo de alguien, ese jugador vuelve a elegir', () => {
+    let s = setupNight()
+    s = unwrap(submitNightAction(s, 'L1', 'U3', rng))
+    s = unwrap(submitNightAction(s, 'U1', 'U3', rng))
+    s = unwrap(kickPlayer(s, 'L1', 'U3', rng))
+    expect(s.phase).toBe('night')
+    expect(s.nightActions).toEqual({})
+    for (const [a, t] of Object.entries({ L1: 'U2', P: 'L1', D: 'P', U1: 'U2', U2: 'U1' })) s = unwrap(submitNightAction(s, a, t, rng))
+    expect(s.lastNight).toEqual({ killedId: 'U2' })
+  })
+
+  it('en votación, los votos al sacado se anulan y esos jugadores vuelven a votar', () => {
+    const d = setupNight()
+    d.phase = 'day'
+    let s = unwrap(openVoting(d, 'L1'))
+    for (const [a, t] of Object.entries({ P: 'U3', D: 'U3', U1: 'U3' })) s = unwrap(castVote(s, a, t))
+    s = unwrap(kickPlayer(s, 'L1', 'U3', rng))
+    expect(s.phase).toBe('voting')
+    expect(s.votes).toEqual({})
+  })
+
   it('sacar al único ladrón le da la victoria al pueblo', () => {
     const s = setupNight({ P: 'policia', L1: 'ladron', D: 'doctor', U1: 'pueblo', U2: 'pueblo', U3: 'pueblo' })
     s.phase = 'day'

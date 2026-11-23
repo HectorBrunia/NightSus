@@ -8,7 +8,8 @@ interface Props {
   hints?: Record<PlayerId, string>
   allowNadie?: boolean
   confirmLabel?: string
-  onConfirm: (targetId: PlayerId | 'nadie') => void
+  /** Devuelve si la acción salió bien; si no, se puede volver a elegir. */
+  onConfirm: (targetId: PlayerId | 'nadie') => Promise<boolean>
 }
 
 /** Lista de jugadores para elegir uno, con un botón de confirmar fijo abajo. */
@@ -52,10 +53,10 @@ export function PlayerPicker({ players, meId, disabledIds, hints = {}, allowNadi
           <button
             className="btn btn-primary"
             disabled={selected === null || sending}
-            onClick={() => {
+            onClick={async () => {
               if (selected === null) return
               setSending(true)
-              onConfirm(selected)
+              if (!(await onConfirm(selected))) setSending(false)
             }}
           >
             {confirmLabel}

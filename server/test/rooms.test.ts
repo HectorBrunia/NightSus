@@ -64,6 +64,19 @@ describe('RoomManager', () => {
     expect(rm.resume(host.code, others[1].token)).toEqual({ playerId: others[1].playerId })
   })
 
+  it('pedidos de reingreso: uno por jugador, con tope, y se pueden cancelar', () => {
+    const { host } = fullRoom(8)
+    rm.act(host.code, host.playerId, { type: 'start' })
+    const ids = (r: { requestId: string } | { error: string }) => ('error' in r ? r.error : r.requestId)
+    ids(rm.requestRejoin(host.code, 'J2'))
+    const second = ids(rm.requestRejoin(host.code, 'J2'))
+    expect(rm.viewFor(host.code, host.playerId).pendingRejoins).toEqual([{ requestId: second, name: 'J2' }])
+    rm.cancelRejoin(host.code, second)
+    expect(rm.viewFor(host.code, host.playerId).pendingRejoins).toEqual([])
+    for (const n of ['J2', 'J3', 'J4', 'J5', 'J6', 'J7', 'J8']) rm.requestRejoin(host.code, n)
+    expect(rm.viewFor(host.code, host.playerId).pendingRejoins.length).toBeLessThanOrEqual(5)
+  })
+
   it('acciones avisan cambios y devuelven errores del motor', () => {
     const { host, others } = fullRoom()
     changes = []

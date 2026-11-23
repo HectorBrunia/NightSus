@@ -2,6 +2,7 @@ import type { PlayerId } from '@mafioocchi/shared'
 import { advanceVoting } from './day'
 import { advanceRoles } from './lobby'
 import { advanceNight } from './night'
+import { getRole } from './roles/registry'
 import { fail, findPlayer, ok, type GameState, type Result, type Rng } from './types'
 import { applyWinner } from './win'
 
@@ -18,6 +19,13 @@ export function kickPlayer(s: GameState, actorId: PlayerId, targetId: PlayerId, 
   findPlayer(next, targetId)!.alive = false
   delete next.nightActions[targetId]
   delete next.votes[targetId]
+  // Quien había elegido al sacado vuelve a elegir. Excepción: acciones con efecto
+  // inmediato (el policía ya vio su resultado) quedan como están.
+  for (const [actor, t] of Object.entries(next.nightActions)) {
+    const role = findPlayer(next, actor)!.roleId
+    if (t === targetId && !(role && getRole(role).night?.onSubmit)) delete next.nightActions[actor]
+  }
+  for (const [actor, t] of Object.entries(next.votes)) if (t === targetId) delete next.votes[actor]
   next.readyIds = next.readyIds.filter((id) => id !== targetId)
   applyWinner(next)
   return ok(maybeAdvance(next, rng))

@@ -45,11 +45,15 @@ export function joinRoom(s: GameState, p: { id: PlayerId; name: string }): Resul
 export function updateSettings(s: GameState, actorId: PlayerId, partial: Partial<RoomSettings>): Result {
   if (actorId !== s.hostId) return fail('NOT_HOST')
   if (s.phase !== 'lobby') return fail('WRONG_PHASE')
-  if (partial.ladrones !== undefined && partial.ladrones !== null) {
-    if (!Number.isInteger(partial.ladrones) || partial.ladrones < 1) return fail('INVALID_SETTINGS')
-  }
+  // Viene de un cliente: validar forma y tipos, y copiar solo las claves conocidas.
+  if (!partial || typeof partial !== 'object' || Array.isArray(partial)) return fail('INVALID_SETTINGS')
+  const { ladrones, revealRoleOnDeath } = partial
+  if (ladrones !== undefined && ladrones !== null && (!Number.isInteger(ladrones) || ladrones < 1 || ladrones > 20))
+    return fail('INVALID_SETTINGS')
+  if (revealRoleOnDeath !== undefined && typeof revealRoleOnDeath !== 'boolean') return fail('INVALID_SETTINGS')
   const next = structuredClone(s)
-  next.settings = { ...next.settings, ...partial }
+  if (ladrones !== undefined) next.settings.ladrones = ladrones
+  if (revealRoleOnDeath !== undefined) next.settings.revealRoleOnDeath = revealRoleOnDeath
   return ok(next)
 }
 

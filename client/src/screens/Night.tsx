@@ -51,6 +51,7 @@ export function Night({ view, game }: { view: PlayerView; game: Game }) {
           onConfirm={async (targetId) => {
             const r = await game.act({ type: 'nightAction', targetId })
             if (r.ok) setSubmitted(true)
+            return r.ok
           }}
         />
       )}

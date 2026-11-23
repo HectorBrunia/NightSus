@@ -79,6 +79,15 @@ it('al confirmar manda la acción y queda esperando', async () => {
   expect(screen.getByText(/Esperando a los demás/)).toBeInTheDocument()
 })
 
+it('si la acción falla, se puede volver a elegir', async () => {
+  const act = vi.fn(async () => ({ ok: false as const, error: 'INVALID_TARGET' as const }))
+  render(<Night view={makeView('U1', 'pueblo')} game={{ act } as unknown as Game} />)
+  fireEvent.click(screen.getByRole('button', { name: /NombreU2/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+  await waitFor(() => expect(act).toHaveBeenCalled())
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Confirmar' })).toBeEnabled())
+})
+
 it('el policía ve su resultado después de confirmar', () => {
   render(
     <Night

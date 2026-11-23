@@ -87,17 +87,44 @@ describe('partida completa por sockets', () => {
     await srv.close()
   })
 
+  it('mensajes malformados no tiran el servidor', async () => {
+    const evil = new TestClient(url)
+    clients.push(evil)
+    await evil.enter('room:create', { name: 'Malo' })
+    const garbage: [string, unknown][] = [
+      ['game:action', { type: 'updateSettings' }],
+      ['game:action', { type: 'updateSettings', settings: null }],
+      ['game:action', null],
+      ['game:action', { type: 'nightAction' }],
+      ['game:action', { type: 'kick', targetId: { x: 1 } }],
+      ['room:join', null],
+      ['room:create', null],
+      ['room:resume', null],
+      ['room:requestRejoin', null],
+      ['host:resolveRejoin', null],
+    ]
+    for (const [event, payload] of garbage) {
+      const r = await Promise.race([evil.emit(event, payload), new Promise((res) => setTimeout(() => res('sin respuesta'), 500))])
+      expect(r).toMatchObject({ ok: false })
+    }
+    const probe = new TestClient(url)
+    clients.push(probe)
+    expect((await probe.emit('room:create', { name: 'Sigo' })).ok).toBe(true)
+  })
+
   it('se juega de punta a punta sin filtrar roles y sobrevive a una recarga', async () => {
-    for (let i = 0; i < 6; i++) clients.push(new TestClient(url))
-    const [host, ...rest] = clients
+    const game: TestClient[] = []
+    for (let i = 0; i < 6; i++) game.push(new TestClient(url))
+    clients.push(...game)
+    const [host, ...rest] = game
     await host.enter('room:create', { name: 'Host' })
     for (const [i, c] of rest.entries()) await c.enter('room:join', { code: host.code.toLowerCase(), name: `J${i + 2}` })
     await host.waitFor((v) => v.players.length === 6)
 
     expect(await host.act({ type: 'start' })).toEqual({ ok: true })
-    await Promise.all(clients.map((c) => c.waitFor((v) => v.phase === 'roles' && v.me.roleId !== null)))
-    for (const c of clients) await c.act({ type: 'ready' })
-    await Promise.all(clients.map((c) => c.waitFor((v) => v.phase === 'night')))
+    await Promise.all(game.map((c) => c.waitFor((v) => v.phase === 'roles' && v.me.roleId !== null)))
+    for (const c of game) await c.act({ type: 'ready' })
+    await Promise.all(game.map((c) => c.waitFor((v) => v.phase === 'night')))
 
     // Un jugador no-ladrón y no-host actúa, "recarga" y vuelve con su token.
     const reloader = rest.find((c) => c.view.me.roleId !== 'ladron')!
@@ -106,12 +133,13 @@ describe('partida completa por sockets', () => {
     reloader.socket.disconnect()
     const fresh = new TestClient(url)
     clients.push(fresh)
+    game.push(fresh)
     await fresh.enter('room:resume', { code: reloader.code, token: reloader.token })
     const resumed = await fresh.waitFor((v) => v.phase === 'night')
     expect(resumed.myNightTarget).toBe(target)
     expect(await fresh.act({ type: 'nightAction', targetId: target })).toEqual({ ok: false, error: 'ALREADY_ACTED' })
 
-    const active = clients.filter((c) => c !== reloader)
+    const active = game.filter((c) => c !== reloader)
     for (const c of active.filter((c) => c !== fresh)) {
       expect(await c.act({ type: 'nightAction', targetId: nightTarget(c.view) })).toEqual({ ok: true })
     }

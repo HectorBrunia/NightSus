@@ -70,6 +70,14 @@ describe('lobby', () => {
     expect(s.phase).toBe('night')
   })
 
+  it('updateSettings rechaza payloads malformados y claves desconocidas', () => {
+    const s = lobbyWith(5)
+    for (const bad of [undefined, null, 'x', { ladrones: 'dos' }, { ladrones: 1.5 }, { revealRoleOnDeath: 'si' }])
+      expect(updateSettings(s, 'p1', bad as never)).toEqual({ ok: false, error: 'INVALID_SETTINGS' })
+    const r = unwrap(updateSettings(s, 'p1', { ladrones: 1, hack: 'x'.repeat(10) } as never))
+    expect(r.settings).toEqual({ ladrones: 1, revealRoleOnDeath: true })
+  })
+
   it('no muta el estado original', () => {
     const s = lobbyWith(5)
     const before = structuredClone(s)

@@ -9,6 +9,7 @@ import { viewFor } from './engine/view'
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 export const ROOM_TTL_MS = 2 * 60 * 60 * 1000
 export const HOST_GRACE_MS = 60 * 1000
+export const MAX_PENDING_REJOINS = 5
 
 interface Room {
   state: GameState
@@ -104,11 +105,20 @@ export class RoomManager {
     const wanted = String(name ?? '').trim().toLowerCase()
     const player = room.state.players.find((p) => p.name.toLowerCase() === wanted)
     if (!player) return { error: 'NOT_IN_GAME' }
+    // Un pedido pendiente por jugador (el nuevo reemplaza al viejo) y un tope total.
+    for (const [id, r] of room.rejoins) if (r.playerId === player.id) room.rejoins.delete(id)
+    if (room.rejoins.size >= MAX_PENDING_REJOINS) return { error: 'ROOM_FULL' }
     const requestId = randomUUID()
     room.rejoins.set(requestId, { playerId: player.id, name: player.name })
     room.lastActivity = this.now()
     this.onChange(code)
     return { requestId }
+  }
+
+  /** El que pidió volver se desconectó antes de que el host respondiera. */
+  cancelRejoin(rawCode: string, requestId: string): void {
+    const code = this.normalizeCode(rawCode)
+    if (this.rooms.get(code)?.rejoins.delete(requestId)) this.onChange(code)
   }
 
   resolveRejoin(

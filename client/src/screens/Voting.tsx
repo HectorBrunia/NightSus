@@ -34,6 +34,7 @@ export function Voting({ view, game }: { view: PlayerView; game: Game }) {
         onConfirm={async (targetId) => {
           const r = await game.act({ type: 'vote', targetId })
           if (r.ok) setSubmitted(true)
+          return r.ok
         }}
       />
     </>

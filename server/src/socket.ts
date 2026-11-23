@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import express from 'express'
 import { Server, type Socket } from 'socket.io'
-import type { ClientAction, ClientToServerEvents, PlayerId, ServerToClientEvents } from '@mafioocchi/shared'
+import type { ActionAck, ClientAction, ClientToServerEvents, PlayerId, ServerToClientEvents } from '@mafioocchi/shared'
 import { RoomManager } from './rooms'
 import type { Rng } from './engine/types'
 
@@ -72,7 +72,20 @@ export function createServer(opts: { rng?: Rng; staticDir?: string } = {}) {
   }
 
   io.on('connection', (socket: IOSocket) => {
-    socket.on('room:create', (p, rawAck) => {
+    // Ningún mensaje de un cliente puede tirar el proceso: si un handler explota,
+    // se responde con error y se registra.
+    const on = ((event: string, handler: (p: any, ack: any) => void) =>
+      socket.on(event as any, (p: unknown, rawAck: unknown) => {
+        try {
+          handler(p, rawAck)
+        } catch (err) {
+          console.error(`Error en ${event}:`, err)
+          safeAck<ActionAck>(rawAck)({ ok: false, error: 'WRONG_PHASE' })
+        }
+      })) as unknown as IOSocket['on']
+    const myRejoins: { code: string; requestId: string }[] = []
+
+    on('room:create', (p, rawAck) => {
       const ack = safeAck<typeof rawAck>(rawAck)
       const r = rooms.create(p?.name)
       if ('error' in r) return ack({ ok: false, error: r.error })
@@ -80,7 +93,7 @@ export function createServer(opts: { rng?: Rng; staticDir?: string } = {}) {
       attach(socket, r.code, r.playerId)
     })
 
-    socket.on('room:join', (p, rawAck) => {
+    on('room:join', (p, rawAck) => {
       const ack = safeAck<typeof rawAck>(rawAck)
       const r = rooms.join(p?.code, p?.name)
       if ('error' in r) return ack({ ok: false, error: r.error })
@@ -88,7 +101,7 @@ export function createServer(opts: { rng?: Rng; staticDir?: string } = {}) {
       attach(socket, r.code, r.playerId)
     })
 
-    socket.on('room:resume', (p, rawAck) => {
+    on('room:resume', (p, rawAck) => {
       const ack = safeAck<typeof rawAck>(rawAck)
       const r = rooms.resume(p?.code, p?.token)
       if ('error' in r) return ack({ ok: false, error: r.error })
@@ -97,15 +110,16 @@ export function createServer(opts: { rng?: Rng; staticDir?: string } = {}) {
       attach(socket, code, r.playerId)
     })
 
-    socket.on('room:requestRejoin', (p, rawAck) => {
+    on('room:requestRejoin', (p, rawAck) => {
       const ack = safeAck<typeof rawAck>(rawAck)
       const r = rooms.requestRejoin(p?.code, p?.name)
       if ('error' in r) return ack({ ok: false, error: r.error })
       rejoinSockets.set(r.requestId, socket.id)
+      myRejoins.push({ code: rooms.normalizeCode(p.code), requestId: r.requestId })
       ack({ ok: true, requestId: r.requestId })
     })
 
-    socket.on('host:resolveRejoin', (p, rawAck) => {
+    on('host:resolveRejoin', (p, rawAck) => {
       const ack = safeAck<typeof rawAck>(rawAck)
       const { code, playerId } = socket.data
       if (!code || !playerId) return ack({ ok: false, error: 'NOT_IN_GAME' })
@@ -120,7 +134,7 @@ export function createServer(opts: { rng?: Rng; staticDir?: string } = {}) {
       ack({ ok: true })
     })
 
-    socket.on('game:action', (a, rawAck) => {
+    on('game:action', (a, rawAck) => {
       const ack = safeAck<typeof rawAck>(rawAck)
       const { code, playerId } = socket.data
       if (!code || !playerId) return ack({ ok: false, error: 'NOT_IN_GAME' })
@@ -129,7 +143,13 @@ export function createServer(opts: { rng?: Rng; staticDir?: string } = {}) {
       ack('error' in r ? { ok: false, error: r.error } : { ok: true })
     })
 
-    socket.on('disconnect', () => detach(socket))
+    socket.on('disconnect', () => {
+      detach(socket)
+      for (const r of myRejoins) {
+        rejoinSockets.delete(r.requestId)
+        rooms.cancelRejoin(r.code, r.requestId)
+      }
+    })
   })
 
   const hostTimer = setInterval(() => rooms.tickHosts(), 10_000)
