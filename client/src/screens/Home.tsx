@@ -27,7 +27,7 @@ export function Home({ game }: { game: Game }) {
 
   return (
     <div className="page">
-      <h1>MafioOcchi</h1>
+      <h1>Night Sus</h1>
       <p className="muted">El Mafia de siempre, con un celular por jugador. El debate sigue siendo en la mesa.</p>
 
       <div className="field">

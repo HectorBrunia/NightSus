@@ -1,5 +1,5 @@
 {
-  "name": "@mafioocchi/server",
+  "name": "@nightsus/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "build": "tsup"
   },
   "dependencies": {
-    "@mafioocchi/shared": "*",
+    "@nightsus/shared": "*",
     "express": "^4.21.1",
     "socket.io": "^4.8.1"
   },

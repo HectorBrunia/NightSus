@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import type { PlayerView } from '@mafioocchi/shared'
+import type { PlayerView } from '@nightsus/shared'
 import { Night } from './Night'
 import type { Game } from '../useGame'
 

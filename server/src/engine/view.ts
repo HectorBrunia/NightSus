@@ -1,4 +1,4 @@
-import type { PlayerId, PlayerView, RoleId } from '@mafioocchi/shared'
+import type { PlayerId, PlayerView, RoleId } from '@nightsus/shared'
 import { getRole } from './roles/registry'
 import type { GameState, Player } from './types'
 

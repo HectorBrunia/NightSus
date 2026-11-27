@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import express from 'express'
 import { Server, type Socket } from 'socket.io'
-import type { ActionAck, ClientAction, ClientToServerEvents, PlayerId, ServerToClientEvents } from '@mafioocchi/shared'
+import type { ActionAck, ClientAction, ClientToServerEvents, PlayerId, ServerToClientEvents } from '@nightsus/shared'
 import { RoomManager } from './rooms'
 import type { Rng } from './engine/types'
 

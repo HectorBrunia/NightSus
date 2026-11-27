@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ROLE_META, type PlayerView } from '@mafioocchi/shared'
+import { ROLE_META, type PlayerView } from '@nightsus/shared'
 import type { Game } from '../useGame'
 import { PlayerPicker } from '../components/PlayerPicker'
 import { Progress } from '../components/Progress'

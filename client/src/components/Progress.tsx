@@ -1,4 +1,4 @@
-import type { PlayerView } from '@mafioocchi/shared'
+import type { PlayerView } from '@nightsus/shared'
 
 export function Progress({ view, label }: { view: PlayerView; label: string }) {
   if (!view.progress) return null

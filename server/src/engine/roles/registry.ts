@@ -1,4 +1,4 @@
-import type { RoleId } from '@mafioocchi/shared'
+import type { RoleId } from '@nightsus/shared'
 import { doctor, ladron, policia, pueblo } from './builtin'
 import type { RoleDefinition } from './types'
 

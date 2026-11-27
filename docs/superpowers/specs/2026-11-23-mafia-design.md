@@ -1,10 +1,10 @@
-# MafioOcchi — diseño
+# Night Sus — diseño
 
 Fecha: 2026-11-23
 
 ## Intención
 
-**MafioOcchi** es la versión web del juego de deducción social "el Mafia", como se juega en Argentina en reuniones. Cada jugador usa **su propio celular**; la app reemplaza al narrador y a las cartas: reparte roles en secreto, maneja las fases y resuelve las acciones nocturnas. El debate sigue pasando **en la mesa, cara a cara** — la app no lo reemplaza.
+**Night Sus** es la versión web del juego de deducción social "el Mafia", como se juega en Argentina en reuniones. Cada jugador usa **su propio celular**; la app reemplaza al narrador y a las cartas: reparte roles en secreto, maneja las fases y resuelve las acciones nocturnas. El debate sigue pasando **en la mesa, cara a cara** — la app no lo reemplaza.
 
 Para quién: grupos de amigos en la misma habitación. También es pieza de portafolio del autor (estudiante de AI Engineering), así que debe estar desplegada y accesible por link.
 
@@ -89,7 +89,7 @@ Lenguaje: TypeScript (elegido por el usuario).
 ### Arquitectura
 
 ```
-MafioOcchi/
+NightSus/
   shared/   tipos de mensajes, estados de fase, definición de roles (TS puro)
   server/   Node + Socket.IO; sirve también el build del cliente
   client/   React + Vite, mobile-first

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { PlayerView } from '@mafioocchi/shared'
+import type { PlayerView } from '@nightsus/shared'
 import type { Game } from '../useGame'
 import { PlayerPicker } from '../components/PlayerPicker'
 import { Progress } from '../components/Progress'

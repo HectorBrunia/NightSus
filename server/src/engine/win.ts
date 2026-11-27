@@ -1,4 +1,4 @@
-import type { TeamId } from '@mafioocchi/shared'
+import type { TeamId } from '@nightsus/shared'
 import { allRoles, getRole, type WinCondition } from './roles/registry'
 import type { GameState } from './types'
 

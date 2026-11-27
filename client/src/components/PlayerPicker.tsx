@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { PlayerId, PlayerSummary } from '@mafioocchi/shared'
+import type { PlayerId, PlayerSummary } from '@nightsus/shared'
 
 interface Props {
   players: PlayerSummary[]

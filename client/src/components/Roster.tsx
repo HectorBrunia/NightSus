@@ -1,5 +1,5 @@
-import type { PlayerView } from '@mafioocchi/shared'
-import { ROLE_META } from '@mafioocchi/shared'
+import type { PlayerView } from '@nightsus/shared'
+import { ROLE_META } from '@nightsus/shared'
 import type { Game } from '../useGame'
 
 /** Lista de jugadores. El host puede sacar a alguien (por ejemplo, si se fue). */

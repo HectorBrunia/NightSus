@@ -1,4 +1,4 @@
-import type { ClientAction, ErrorCode, Phase, PlayerId, RoleId, RoomSettings, TeamId } from '@mafioocchi/shared'
+import type { ClientAction, ErrorCode, Phase, PlayerId, RoleId, RoomSettings, TeamId } from '@nightsus/shared'
 
 export type Rng = () => number
 

@@ -1,4 +1,4 @@
-import { ROLE_META, TEAM_NAMES, type PlayerView } from '@mafioocchi/shared'
+import { ROLE_META, TEAM_NAMES, type PlayerView } from '@nightsus/shared'
 import type { Game } from '../useGame'
 
 export function Ended({ view, game }: { view: PlayerView; game: Game }) {

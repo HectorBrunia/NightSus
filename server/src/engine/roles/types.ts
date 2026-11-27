@@ -1,4 +1,4 @@
-import type { PlayerId, RoleId, TeamId } from '@mafioocchi/shared'
+import type { PlayerId, RoleId, TeamId } from '@nightsus/shared'
 import type { GameState, Rng } from '../types'
 
 export interface NightContext {

@@ -1,5 +1,5 @@
 {
-  "name": "@mafioocchi/client",
+  "name": "@nightsus/client",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mafioocchi/shared": "*",
+    "@nightsus/shared": "*",
     "qrcode.react": "^4.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

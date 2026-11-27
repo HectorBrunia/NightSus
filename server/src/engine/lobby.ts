@@ -1,4 +1,4 @@
-import type { PlayerId, RoleId, RoomSettings } from '@mafioocchi/shared'
+import type { PlayerId, RoleId, RoomSettings } from '@nightsus/shared'
 import { fail, ok, type GameState, type Result, type Rng } from './types'
 import { shuffle } from './rng'
 

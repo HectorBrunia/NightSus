@@ -8,5 +8,5 @@ export default defineConfig({
   outDir: 'dist',
   clean: true,
   // shared es código TS fuente: se empaqueta dentro del server.
-  noExternal: ['@mafioocchi/shared'],
+  noExternal: ['@nightsus/shared'],
 })

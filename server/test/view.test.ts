@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { PlayerView } from '@mafioocchi/shared'
+import type { PlayerView } from '@nightsus/shared'
 import { viewFor } from '../src/engine/view'
 import { submitNightAction } from '../src/engine/night'
 import { mulberry32 } from '../src/engine/rng'

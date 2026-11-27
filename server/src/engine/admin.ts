@@ -1,4 +1,4 @@
-import type { PlayerId } from '@mafioocchi/shared'
+import type { PlayerId } from '@nightsus/shared'
 import { advanceVoting } from './day'
 import { advanceRoles } from './lobby'
 import { advanceNight } from './night'

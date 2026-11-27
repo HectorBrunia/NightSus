@@ -8,4 +8,4 @@ const staticDir = path.resolve(here, '../../client/dist')
 const port = process.argv.includes('--dev') ? 3000 : Number(process.env.PORT ?? 3000)
 
 const { httpServer } = createServer({ staticDir })
-httpServer.listen(port, () => console.log(`MafioOcchi escuchando en http://localhost:${port}`))
+httpServer.listen(port, () => console.log(`Night Sus escuchando en http://localhost:${port}`))

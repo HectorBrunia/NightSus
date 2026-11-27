@@ -1,4 +1,4 @@
-# MafioOcchi
+# Night Sus
 
 El Mafia, el juego de deducción social que se juega en Argentina, en versión web. Cada jugador usa su propio celular. La app reparte los roles en secreto, maneja la noche y el día y cuenta los votos. El debate sigue pasando en la mesa, cara a cara.
 

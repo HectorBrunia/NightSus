@@ -6,11 +6,11 @@ import {
   type ErrorCode,
   type PlayerView,
   type ServerToClientEvents,
-} from '@mafioocchi/shared'
+} from '@nightsus/shared'
 import type { Socket } from 'socket.io-client'
 
 export type GameSocket = Pick<Socket<ServerToClientEvents, ClientToServerEvents>, 'emit' | 'on' | 'off'>
-export const SESSION_KEY = 'mafioocchi.session'
+export const SESSION_KEY = 'nightsus.session'
 
 type Session = { code: string; token: string }
 type ActResult = { ok: true } | { ok: false; error: ErrorCode }

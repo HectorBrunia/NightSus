@@ -1,5 +1,5 @@
 {
-  "name": "mafioocchi",
+  "name": "nightsus",
   "private": true,
   "type": "module",
   "workspaces": ["shared", "server", "client"],

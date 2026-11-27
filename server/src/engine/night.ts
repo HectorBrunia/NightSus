@@ -1,4 +1,4 @@
-import type { PlayerId } from '@mafioocchi/shared'
+import type { PlayerId } from '@nightsus/shared'
 import { getRole, type NightContext } from './roles/registry'
 import { fail, findPlayer, ok, type GameState, type Result, type Rng } from './types'
 import { applyWinner } from './win'

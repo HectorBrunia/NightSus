@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { ClientAction, ErrorCode, PlayerId, PlayerView } from '@mafioocchi/shared'
+import type { ClientAction, ErrorCode, PlayerId, PlayerView } from '@nightsus/shared'
 import { applyAction } from './engine/engine'
 import { createRoom, validName } from './engine/lobby'
 import { transferHost, setConnected } from './engine/admin'

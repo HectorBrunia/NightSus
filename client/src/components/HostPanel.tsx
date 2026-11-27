@@ -1,4 +1,4 @@
-import type { PlayerView } from '@mafioocchi/shared'
+import type { PlayerView } from '@nightsus/shared'
 import type { Game } from '../useGame'
 
 const MIN_PLAYERS = 5

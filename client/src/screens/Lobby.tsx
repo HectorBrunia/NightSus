@@ -1,5 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react'
-import type { PlayerView } from '@mafioocchi/shared'
+import type { PlayerView } from '@nightsus/shared'
 import type { Game } from '../useGame'
 import { HostPanel } from '../components/HostPanel'
 import { Roster } from '../components/Roster'

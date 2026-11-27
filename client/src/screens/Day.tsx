@@ -1,4 +1,4 @@
-import { ROLE_META, type PlayerView } from '@mafioocchi/shared'
+import { ROLE_META, type PlayerView } from '@nightsus/shared'
 import type { Game } from '../useGame'
 
 export function Day({ view, game }: { view: PlayerView; game: Game }) {

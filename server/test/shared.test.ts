@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ROLE_META, ERROR_MESSAGES } from '@mafioocchi/shared'
+import { ROLE_META, ERROR_MESSAGES } from '@nightsus/shared'
 
 describe('shared', () => {
   it('todos los roles v1 tienen metadata en español', () => {

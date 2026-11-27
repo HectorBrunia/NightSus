@@ -1,4 +1,4 @@
-import type { PlayerView } from '@mafioocchi/shared'
+import type { PlayerView } from '@nightsus/shared'
 import type { Game } from '../useGame'
 
 export function RejoinRequests({ view, game }: { view: PlayerView; game: Game }) {

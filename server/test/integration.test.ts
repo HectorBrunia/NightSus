@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import type { AddressInfo } from 'node:net'
 import { io as ioc, type Socket } from 'socket.io-client'
-import type { ClientToServerEvents, PlayerView, ServerToClientEvents } from '@mafioocchi/shared'
+import type { ClientToServerEvents, PlayerView, ServerToClientEvents } from '@nightsus/shared'
 import { createServer } from '../src/socket'
 import { mulberry32 } from '../src/engine/rng'
 

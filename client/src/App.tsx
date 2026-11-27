@@ -1,4 +1,4 @@
-import type { PlayerView } from '@mafioocchi/shared'
+import type { PlayerView } from '@nightsus/shared'
 import { socket } from './socket'
 import { useGame, type Game } from './useGame'
 import { Home } from './screens/Home'
@@ -43,7 +43,7 @@ export default function App() {
       {view ? (
         <div className="page">
           <header className="topbar">
-            <span className="brand">MafioOcchi</span>
+            <span className="brand">Night Sus</span>
             <span>
               Sala {view.code}
               {view.round > 0 && ` · Ronda ${view.round}`}

@@ -1,4 +1,4 @@
-import type { PlayerId } from '@mafioocchi/shared'
+import type { PlayerId } from '@nightsus/shared'
 import { fail, findPlayer, ok, type GameState, type Result } from './types'
 import { applyWinner } from './win'
 
