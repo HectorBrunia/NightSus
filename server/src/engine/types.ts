@@ -29,7 +29,9 @@ export interface GameState {
   nightActions: Record<PlayerId, PlayerId>
   lastDoctorTarget: PlayerId | null
   lastNight: { killedId: PlayerId | null } | null
+  /** Voto actual de cada uno; se puede cambiar hasta confirmarlo. */
   votes: Record<PlayerId, PlayerId | 'nadie'>
+  confirmedVotes: PlayerId[]
   lastVote: { votes: Record<PlayerId, PlayerId | 'nadie'>; expelledId: PlayerId | null } | null
   policeResults: PoliceResult[]
   winner: { team: TeamId } | null

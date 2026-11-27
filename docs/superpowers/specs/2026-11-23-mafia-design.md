@@ -69,7 +69,7 @@ Lenguaje: TypeScript (elegido por el usuario).
 3. Policía: el resultado lo ve solo él, apenas confirma su elección.
 4. Doctor: puede salvarse a sí mismo; no puede salvar a la misma persona dos noches seguidas. Si salva a la víctima, nadie muere esa noche.
 5. Día: se anuncia quién murió (o que nadie murió). Si la configuración lo permite, se revela su rol.
-6. Votación: cada jugador vivo vota a un jugador vivo o "nadie". Se echa a alguien solo si recibe **más de la mitad de los votos de los vivos**; si no (incluido empate), no se echa a nadie.
+6. Votación: cada jugador vivo vota a un jugador vivo o "nadie". **Puede cambiar su voto hasta confirmarlo; la votación se cuenta cuando confirmaron todos los vivos** (pedido del usuario tras probarla, 2026-11-27). Se echa a alguien solo si recibe **más de la mitad de los votos de los vivos**; si no (incluido empate), no se echa a nadie.
 7. Victoria: el pueblo gana cuando no quedan ladrones vivos. Los ladrones ganan cuando los ladrones vivos son ≥ al resto de los vivos. Se chequea después de la noche y después de la votación.
 8. Al terminar, se revelan todos los roles a todos.
 
@@ -82,7 +82,7 @@ Lenguaje: TypeScript (elegido por el usuario).
 3. **Mi rol**: cada uno ve su rol (y, si es ladrón, a sus compañeros). Botón "Listo". Cuando todos están listos → noche.
 4. **Noche**: todos ven una lista de jugadores y **todos tocan algo** (anti-objetivo de deducción): ladrones eligen víctima (ven en vivo lo que votan sus compañeros), policía investiga, doctor salva, pueblo "elige a alguien de quien sospecha" (no tiene efecto). La noche termina cuando todos los vivos confirmaron.
 5. **Día**: anuncio del resultado de la noche. Mensaje "debatan en la mesa". Botón para abrir la votación (lo toca el host).
-6. **Votación**: cada vivo vota; mientras está abierta se muestra solo cuántos votaron. Al cerrarse, el resultado es **público: quién votó a quién** (como levantar la mano en la mesa — decisión del usuario).
+6. **Votación**: cada vivo elige (puede cambiar) y después toca "Confirmar voto"; mientras está abierta se muestra solo cuántos confirmaron. Al cerrarse, el resultado es **público: quién votó a quién** (como levantar la mano en la mesa — decisión del usuario).
 7. **Fin**: bando ganador y todos los roles. El host puede "Jugar de nuevo" con la misma sala.
 8. **Muertos**: pasan a modo espectador; ven las fases pero no roles ajenos (están en la mesa y podrían filtrar).
 

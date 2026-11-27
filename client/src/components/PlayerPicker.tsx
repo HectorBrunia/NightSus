@@ -8,14 +8,32 @@ interface Props {
   hints?: Record<PlayerId, string>
   allowNadie?: boolean
   confirmLabel?: string
+  /** Elección con la que arranca (por ejemplo, un voto guardado antes de recargar). */
+  initialSelected?: PlayerId | 'nadie' | null
+  /** Se llama en cada toque, antes de confirmar (para guardar una elección que se puede cambiar). */
+  onSelect?: (targetId: PlayerId | 'nadie') => void
   /** Devuelve si la acción salió bien; si no, se puede volver a elegir. */
   onConfirm: (targetId: PlayerId | 'nadie') => Promise<boolean>
 }
 
 /** Lista de jugadores para elegir uno, con un botón de confirmar fijo abajo. */
-export function PlayerPicker({ players, meId, disabledIds, hints = {}, allowNadie, confirmLabel = 'Confirmar', onConfirm }: Props) {
-  const [selected, setSelected] = useState<PlayerId | 'nadie' | null>(null)
+export function PlayerPicker({
+  players,
+  meId,
+  disabledIds,
+  hints = {},
+  allowNadie,
+  confirmLabel = 'Confirmar',
+  initialSelected = null,
+  onSelect,
+  onConfirm,
+}: Props) {
+  const [selected, setSelectedState] = useState<PlayerId | 'nadie' | null>(initialSelected)
   const [sending, setSending] = useState(false)
+  const setSelected = (id: PlayerId | 'nadie') => {
+    setSelectedState(id)
+    onSelect?.(id)
+  }
 
   return (
     <>

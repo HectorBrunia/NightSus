@@ -1,5 +1,5 @@
 import { kickPlayer, setConnected, transferHost } from './admin'
-import { castVote, continueToNight, openVoting, playAgain } from './day'
+import { castVote, confirmVote, continueToNight, openVoting, playAgain } from './day'
 import { joinRoom, markReady, startGame, updateSettings } from './lobby'
 import { submitNightAction } from './night'
 import { fail, ok, type GameAction, type GameState, type Result, type Rng } from './types'
@@ -24,6 +24,8 @@ export function applyAction(s: GameState, a: GameAction, rng: Rng): Result {
       return openVoting(s, a.actorId)
     case 'vote':
       return castVote(s, a.actorId, a.targetId)
+    case 'confirmVote':
+      return confirmVote(s, a.actorId)
     case 'continueToNight':
       return continueToNight(s, a.actorId)
     case 'kick':

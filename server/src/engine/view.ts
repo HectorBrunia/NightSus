@@ -37,7 +37,7 @@ export function viewFor(s: GameState, playerId: PlayerId): PlayerView {
   const doneBy: Record<string, (id: PlayerId) => boolean> = {
     roles: (id) => s.readyIds.includes(id),
     night: (id) => id in s.nightActions,
-    voting: (id) => id in s.votes,
+    voting: (id) => s.confirmedVotes.includes(id),
   }
   const done = doneBy[s.phase]
   const progress = done ? { done: alive.filter((p) => done(p.id)).length, total: alive.length } : null
@@ -60,6 +60,7 @@ export function viewFor(s: GameState, playerId: PlayerId): PlayerView {
     teammateTargets,
     myNightTarget: s.phase === 'night' ? (s.nightActions[me.id] ?? null) : null,
     myVote: s.phase === 'voting' ? (s.votes[me.id] ?? null) : null,
+    myVoteConfirmed: s.phase === 'voting' && s.confirmedVotes.includes(me.id),
     blockedTargets,
     policeResults: s.policeResults
       .filter((r) => r.policeId === me.id)

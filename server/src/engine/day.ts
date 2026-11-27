@@ -8,6 +8,7 @@ export function openVoting(s: GameState, actorId: PlayerId): Result {
   const next = structuredClone(s)
   next.phase = 'voting'
   next.votes = {}
+  next.confirmedVotes = []
   return ok(next)
 }
 
@@ -16,18 +17,31 @@ export function castVote(s: GameState, actorId: PlayerId, targetId: PlayerId | '
   const actor = findPlayer(s, actorId)
   if (!actor) return fail('NOT_IN_GAME')
   if (!actor.alive) return fail('DEAD_PLAYER')
-  if (actorId in s.votes) return fail('ALREADY_ACTED')
+  if (s.confirmedVotes.includes(actorId)) return fail('ALREADY_ACTED')
   if (targetId !== 'nadie') {
     const target = findPlayer(s, targetId)
     if (!target || !target.alive || targetId === actorId) return fail('INVALID_TARGET')
   }
   const next = structuredClone(s)
   next.votes[actorId] = targetId
+  return ok(next)
+}
+
+/** Deja el voto actual como definitivo. Cuando confirman todos los vivos, se cuenta. */
+export function confirmVote(s: GameState, actorId: PlayerId): Result {
+  if (s.phase !== 'voting') return fail('WRONG_PHASE')
+  const actor = findPlayer(s, actorId)
+  if (!actor) return fail('NOT_IN_GAME')
+  if (!actor.alive) return fail('DEAD_PLAYER')
+  if (s.confirmedVotes.includes(actorId)) return fail('ALREADY_ACTED')
+  if (!(actorId in s.votes)) return fail('NO_VOTE')
+  const next = structuredClone(s)
+  next.confirmedVotes.push(actorId)
   return ok(advanceVoting(next))
 }
 
 export function votingPending(s: GameState): PlayerId[] {
-  return s.players.filter((p) => p.alive && !(p.id in s.votes)).map((p) => p.id)
+  return s.players.filter((p) => p.alive && !s.confirmedVotes.includes(p.id)).map((p) => p.id)
 }
 
 /** Si votaron todos los vivos, resuelve. Muta y devuelve `s`. */
@@ -43,6 +57,7 @@ export function resolveVote(s: GameState): GameState {
   if (expelledId) findPlayer(s, expelledId)!.alive = false
   s.lastVote = { votes: s.votes, expelledId }
   s.votes = {}
+  s.confirmedVotes = []
   s.phase = 'voteResult'
   return applyWinner(s)
 }
@@ -70,6 +85,7 @@ export function playAgain(s: GameState, actorId: PlayerId): Result {
     readyIds: [],
     nightActions: {},
     votes: {},
+    confirmedVotes: [],
     lastNight: null,
     lastVote: null,
     lastDoctorTarget: null,

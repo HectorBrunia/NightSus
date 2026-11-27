@@ -26,6 +26,7 @@ export function kickPlayer(s: GameState, actorId: PlayerId, targetId: PlayerId, 
     if (t === targetId && !(role && getRole(role).night?.onSubmit)) delete next.nightActions[actor]
   }
   for (const [actor, t] of Object.entries(next.votes)) if (t === targetId) delete next.votes[actor]
+  next.confirmedVotes = next.confirmedVotes.filter((id) => id !== targetId && id in next.votes)
   next.readyIds = next.readyIds.filter((id) => id !== targetId)
   applyWinner(next)
   return ok(maybeAdvance(next, rng))

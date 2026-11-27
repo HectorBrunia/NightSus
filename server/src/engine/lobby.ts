@@ -19,6 +19,7 @@ export function createRoom(code: string, host: { id: PlayerId; name: string }): 
     lastDoctorTarget: null,
     lastNight: null,
     votes: {},
+    confirmedVotes: [],
     lastVote: null,
     policeResults: [],
     winner: null,

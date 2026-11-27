@@ -79,6 +79,19 @@ describe('viewFor', () => {
     expect(JSON.stringify(v)).not.toMatch(/"L1":"U1"|hasActed|acted/)
   })
 
+  it('en la votación se ve el voto propio y cuántos confirmaron, no a quién votaron', () => {
+    const s = setupNight()
+    s.phase = 'voting'
+    s.votes = { U1: 'U2', U2: 'U3' }
+    s.confirmedVotes = ['U2']
+    const v = viewFor(s, 'U1')
+    expect(v.myVote).toBe('U2')
+    expect(v.myVoteConfirmed).toBe(false)
+    expect(viewFor(s, 'U2').myVoteConfirmed).toBe(true)
+    expect(v.progress).toEqual({ done: 1, total: 6 })
+    expect(JSON.stringify(v)).not.toContain('"U2":"U3"')
+  })
+
   it('al terminar se ven todos los roles', () => {
     const s = setupNight(EIGHT)
     s.phase = 'ended'

@@ -24,6 +24,7 @@ function makeView(meId: string, roleId: string, extra: Partial<PlayerView> = {})
     teammateTargets: {},
     myNightTarget: null,
     myVote: null,
+    myVoteConfirmed: false,
     blockedTargets: [],
     policeResults: [],
     progress: { done: 0, total: 6 },

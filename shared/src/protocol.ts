@@ -17,6 +17,7 @@ export type ClientAction =
   | { type: 'nightAction'; targetId: PlayerId }
   | { type: 'openVoting' }
   | { type: 'vote'; targetId: PlayerId | 'nadie' }
+  | { type: 'confirmVote' }
   | { type: 'continueToNight' }
   | { type: 'kick'; targetId: PlayerId }
   | { type: 'playAgain' }
@@ -36,6 +37,7 @@ export type ErrorCode =
   | 'DEAD_PLAYER'
   | 'INVALID_TOKEN'
   | 'NOT_IN_GAME'
+  | 'NO_VOTE'
 
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   ROOM_NOT_FOUND: 'No existe una sala con ese código.',
@@ -52,6 +54,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   DEAD_PLAYER: 'Estás muerto: solo podés mirar.',
   INVALID_TOKEN: 'Tu sesión ya no es válida.',
   NOT_IN_GAME: 'No hay nadie con ese nombre en la partida.',
+  NO_VOTE: 'Elegí a alguien antes de confirmar.',
 }
 
 export interface PlayerSummary {
@@ -74,6 +77,7 @@ export interface PlayerView {
   teammateTargets: Record<PlayerId, PlayerId>
   myNightTarget: PlayerId | null
   myVote: PlayerId | 'nadie' | null
+  myVoteConfirmed: boolean
   blockedTargets: PlayerId[]
   policeResults: { round: number; targetId: PlayerId; isLadron: boolean }[]
   progress: { done: number; total: number } | null

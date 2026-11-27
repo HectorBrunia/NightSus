@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { kickPlayer, transferHost, setConnected } from '../src/engine/admin'
 import { applyAction } from '../src/engine/engine'
 import { submitNightAction } from '../src/engine/night'
-import { openVoting, castVote } from '../src/engine/day'
+import { openVoting, castVote, confirmVote } from '../src/engine/day'
 import { mulberry32 } from '../src/engine/rng'
 import { isAlive, lobbyWith, setupNight, unwrap } from './helpers'
 
@@ -45,10 +45,11 @@ describe('sacar jugador y host', () => {
     const d = setupNight()
     d.phase = 'day'
     let s = unwrap(openVoting(d, 'L1'))
-    for (const [a, t] of Object.entries({ P: 'U3', D: 'U3', U1: 'U3' })) s = unwrap(castVote(s, a, t))
+    for (const [a, t] of Object.entries({ P: 'U3', D: 'U3', U1: 'U3' })) s = unwrap(confirmVote(unwrap(castVote(s, a, t)), a))
     s = unwrap(kickPlayer(s, 'L1', 'U3', rng))
     expect(s.phase).toBe('voting')
     expect(s.votes).toEqual({})
+    expect(s.confirmedVotes).toEqual([])
   })
 
   it('sacar al único ladrón le da la victoria al pueblo', () => {
@@ -63,7 +64,8 @@ describe('sacar jugador y host', () => {
     const d = setupNight()
     d.phase = 'day'
     let s = unwrap(openVoting(d, 'L1'))
-    for (const [a, t] of Object.entries({ L1: 'U1', P: 'U1', D: 'U1', U2: 'nadie', U1: 'nadie' })) s = unwrap(castVote(s, a, t))
+    for (const [a, t] of Object.entries({ L1: 'U1', P: 'U1', D: 'U1', U2: 'nadie', U1: 'nadie' }))
+      s = unwrap(confirmVote(unwrap(castVote(s, a, t)), a))
     s = unwrap(kickPlayer(s, 'L1', 'U3', rng))
     // 5 vivos: 3 votos > 2.5 -> echan a U1
     expect(s.lastVote!.expelledId).toBe('U1')

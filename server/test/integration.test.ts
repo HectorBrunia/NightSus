@@ -151,7 +151,10 @@ describe('partida completa por sockets', () => {
     const ladron = active.find((c) => c.view.me.roleId === 'ladron')!
     for (const c of active.filter((c) => c.view.me.alive)) {
       const vote = c === ladron ? 'nadie' : ladron.playerId
+      // Primero vota otra cosa y cambia de opinión antes de confirmar.
+      expect(await c.act({ type: 'vote', targetId: 'nadie' })).toEqual({ ok: true })
       expect(await c.act({ type: 'vote', targetId: vote })).toEqual({ ok: true })
+      expect(await c.act({ type: 'confirmVote' })).toEqual({ ok: true })
     }
     const end = await host.waitFor((v) => v.phase === 'ended')
     expect(end.winner).toEqual({ team: 'pueblo' })

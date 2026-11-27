@@ -16,6 +16,7 @@ const ACTION_TYPES = new Set<ClientAction['type']>([
   'nightAction',
   'openVoting',
   'vote',
+  'confirmVote',
   'continueToNight',
   'kick',
   'playAgain',
