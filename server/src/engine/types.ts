@@ -9,6 +9,8 @@ export interface Player {
   alive: boolean
   connected: boolean
   joinOrder: number
+  avatarId: string
+  lobbyReady: boolean
 }
 
 export interface PoliceResult {

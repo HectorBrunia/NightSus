@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { PlayerId, PlayerSummary } from '@nightsus/shared'
+import { PlayerAvatar } from './PlayerAvatar'
+import { Dock, GameButton } from './ui'
 
 interface Props {
   players: PlayerSummary[]
@@ -8,6 +10,7 @@ interface Props {
   hints?: Record<PlayerId, string>
   allowNadie?: boolean
   confirmLabel?: string
+  confirmVariant?: 'primary' | 'danger' | 'night' | 'success'
   /** Elección con la que arranca (por ejemplo, un voto guardado antes de recargar). */
   initialSelected?: PlayerId | 'nadie' | null
   /** Se llama en cada toque, antes de confirmar (para guardar una elección que se puede cambiar). */
@@ -16,7 +19,7 @@ interface Props {
   onConfirm: (targetId: PlayerId | 'nadie') => Promise<boolean>
 }
 
-/** Lista de jugadores para elegir uno, con un botón de confirmar fijo abajo. */
+/** Tarjetas de personajes para elegir a uno, con el botón de confirmar fijo abajo. */
 export function PlayerPicker({
   players,
   meId,
@@ -24,6 +27,7 @@ export function PlayerPicker({
   hints = {},
   allowNadie,
   confirmLabel = 'Confirmar',
+  confirmVariant = 'primary',
   initialSelected = null,
   onSelect,
   onConfirm,
@@ -37,50 +41,47 @@ export function PlayerPicker({
 
   return (
     <>
-      <div>
+      <div className="cards">
         {players.map((p) => {
           const isMe = p.id === meId
-          const disabled = disabledIds.includes(p.id)
+          const hint = isMe ? 'vos' : hints[p.id]
           return (
             <button
               key={p.id}
               className="pick"
-              disabled={disabled}
+              disabled={disabledIds.includes(p.id)}
               aria-pressed={selected === p.id}
               onClick={() => setSelected(p.id)}
             >
-              <span className="avatar" aria-hidden>
-                {p.name.slice(0, 1).toUpperCase()}
-              </span>
-              <span>{p.name}</span>
-              {(isMe || hints[p.id]) && <span className="hint">{isMe ? 'vos' : hints[p.id]}</span>}
+              <PlayerAvatar player={p} selected={selected === p.id} />
+              <span className="pname">{p.name}</span>
+              {hint && <span className="hint">{hint}</span>}
             </button>
           )
         })}
         {allowNadie && (
           <button className="pick" aria-pressed={selected === 'nadie'} onClick={() => setSelected('nadie')}>
-            <span className="avatar" aria-hidden>
-              –
+            <span className="nadie" aria-hidden>
+              ✕
             </span>
-            <span>Nadie</span>
+            <span className="pname">Nadie</span>
           </button>
         )}
       </div>
-      <div className="dock">
-        <div>
-          <button
-            className="btn btn-primary"
-            disabled={selected === null || sending}
-            onClick={async () => {
-              if (selected === null) return
-              setSending(true)
-              if (!(await onConfirm(selected))) setSending(false)
-            }}
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
+      <Dock>
+        <GameButton
+          variant={confirmVariant}
+          disabled={selected === null}
+          loading={sending}
+          onClick={async () => {
+            if (selected === null) return
+            setSending(true)
+            if (!(await onConfirm(selected))) setSending(false)
+          }}
+        >
+          {confirmLabel}
+        </GameButton>
+      </Dock>
     </>
   )
 }

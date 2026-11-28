@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { DoorOpen, Plus } from 'lucide-react'
 import type { Game } from '../useGame'
+import { GameButton } from '../components/ui'
 
 function initialCode(): string {
   try {
@@ -16,9 +18,12 @@ export function Home({ game }: { game: Game }) {
 
   if (game.rejoinPending) {
     return (
-      <div className="page">
-        <h2>Esperando que el host te acepte…</h2>
-        <p className="muted">Pedile que mire su celular.</p>
+      <div className="screen">
+        <div className="spacer" />
+        <div className="parchment center stack enter">
+          <h2>Esperando al anfitrión…</h2>
+          <p>Pedile que mire su celular y acepte tu regreso.</p>
+        </div>
       </div>
     )
   }
@@ -26,50 +31,68 @@ export function Home({ game }: { game: Game }) {
   const canJoin = name.trim() && code.trim().length === 4
 
   return (
-    <div className="page">
-      <h1>Night Sus</h1>
-      <p className="muted">El Mafia de siempre, con un celular por jugador. El debate sigue siendo en la mesa.</p>
-
-      <div className="field">
-        <label htmlFor="name">Tu nombre</label>
-        <input id="name" className="input" value={name} maxLength={20} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
+    <div className="screen">
+      <div className="spacer" />
+      <div className="enter">
+        <div className="wood sign">
+          <h1>Night Sus</h1>
+          <p>Juego de deducción del pueblo</p>
+        </div>
+        <div className="sign-posts" aria-hidden>
+          <span />
+          <span />
+        </div>
       </div>
 
-      {!invited && (
-        <>
-          <button className="btn btn-primary" disabled={!name.trim()} onClick={() => game.create(name)}>
-            Crear sala
-          </button>
-          <p className="or">o entrá a la de un amigo</p>
-        </>
-      )}
+      <div className="parchment stack enter">
+        <p className="center">Un celular por jugador. El debate, en la mesa.</p>
+        <div className="field">
+          <label htmlFor="name">Tu nombre</label>
+          <input
+            id="name"
+            className="ginput"
+            value={name}
+            maxLength={20}
+            autoComplete="nickname"
+            placeholder="¿Cómo te llaman en el pueblo?"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
 
-      <div className="field">
-        <label htmlFor="code">Código de sala</label>
-        <input
-          id="code"
-          className="input input-code"
-          value={code}
-          maxLength={4}
-          autoCapitalize="characters"
-          autoComplete="off"
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
-        />
+        {!invited && (
+          <GameButton variant="success" disabled={!name.trim()} onClick={() => game.create(name)}>
+            <Plus size={20} /> Crear sala
+          </GameButton>
+        )}
+
+        <div className="field">
+          <label htmlFor="code">{invited ? 'Te invitaron a la sala' : 'o entrá a la sala de un amigo'}</label>
+          <input
+            id="code"
+            className="ginput code"
+            value={code}
+            maxLength={4}
+            autoCapitalize="characters"
+            autoComplete="off"
+            placeholder="ABCD"
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+          />
+        </div>
+        <GameButton variant={invited ? 'success' : 'secondary'} disabled={!canJoin} onClick={() => game.join(code, name)}>
+          <DoorOpen size={20} /> Unirse a la sala
+        </GameButton>
+
+        {game.lastError === 'GAME_IN_PROGRESS' ? (
+          <>
+            <p className="error">La partida ya empezó. Si ya estabas jugando, podés volver a tu lugar.</p>
+            <GameButton variant="secondary" onClick={() => game.requestRejoin(code, name)}>
+              Volver como {name.trim()}
+            </GameButton>
+          </>
+        ) : (
+          game.error && <p className="error">{game.error}</p>
+        )}
       </div>
-      <button className={invited ? 'btn btn-primary' : 'btn'} disabled={!canJoin} onClick={() => game.join(code, name)}>
-        Unirse
-      </button>
-
-      {game.lastError === 'GAME_IN_PROGRESS' ? (
-        <>
-          <p className="error">La partida ya empezó. Si ya estabas jugando, podés volver a tu lugar.</p>
-          <button className="btn" onClick={() => game.requestRejoin(code, name)}>
-            Volver como {name.trim()}
-          </button>
-        </>
-      ) : (
-        game.error && <p className="error">{game.error}</p>
-      )}
     </div>
   )
 }

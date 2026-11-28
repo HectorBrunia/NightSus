@@ -21,6 +21,8 @@ export type ClientAction =
   | { type: 'continueToNight' }
   | { type: 'kick'; targetId: PlayerId }
   | { type: 'playAgain' }
+  | { type: 'setAvatar'; avatarId: string }
+  | { type: 'toggleReady' }
 
 export type ErrorCode =
   | 'ROOM_NOT_FOUND'
@@ -38,6 +40,7 @@ export type ErrorCode =
   | 'INVALID_TOKEN'
   | 'NOT_IN_GAME'
   | 'NO_VOTE'
+  | 'TOO_FAST'
 
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   ROOM_NOT_FOUND: 'No existe una sala con ese código.',
@@ -55,6 +58,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   INVALID_TOKEN: 'Tu sesión ya no es válida.',
   NOT_IN_GAME: 'No hay nadie con ese nombre en la partida.',
   NO_VOTE: 'Elegí a alguien antes de confirmar.',
+  TOO_FAST: 'Esperá un momento antes de mandar otra reacción.',
 }
 
 export interface PlayerSummary {
@@ -64,6 +68,10 @@ export interface PlayerSummary {
   connected: boolean
   isHost: boolean
   revealedRole: RoleId | null
+  /** Avatar público, elegido en el lobby. No dice nada del rol. */
+  avatarId: string
+  /** "Listo" del lobby. */
+  ready: boolean
 }
 
 export interface PlayerView {
@@ -100,6 +108,7 @@ export interface ClientToServerEvents {
   'room:requestRejoin': (p: { code: string; name: string }, ack: RejoinAck) => void
   'host:resolveRejoin': (p: { requestId: string; approve: boolean }, ack: ActionAck) => void
   'game:action': (a: ClientAction, ack: ActionAck) => void
+  'spray:send': (p: { sprayId: string }, ack: ActionAck) => void
 }
 
 export interface ServerToClientEvents {
@@ -108,4 +117,6 @@ export interface ServerToClientEvents {
   'rejoin:rejected': () => void
   /** El host te sacó de la sala en el lobby. */
   kicked: () => void
+  /** Alguien de la sala mandó una reacción. */
+  spray: (p: { playerId: PlayerId; sprayId: string }) => void
 }

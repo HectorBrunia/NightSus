@@ -78,6 +78,7 @@ export function playAgain(s: GameState, actorId: PlayerId): Result {
   for (const p of next.players) {
     p.roleId = null
     p.alive = true
+    p.lobbyReady = false
   }
   Object.assign(next, {
     phase: 'lobby',

@@ -112,6 +112,17 @@ describe('partida completa por sockets', () => {
     expect((await probe.emit('room:create', { name: 'Sigo' })).ok).toBe(true)
   })
 
+  it('un spray llega a todos los de la sala', async () => {
+    const a = new TestClient(url)
+    const b = new TestClient(url)
+    clients.push(a, b)
+    await a.enter('room:create', { name: 'Ana' })
+    await b.enter('room:join', { code: a.code, name: 'Beto' })
+    const got = new Promise<{ playerId: string; sprayId: string }>((res) => b.socket.on('spray' as never, res as never))
+    expect(await a.emit('spray:send', { sprayId: 'sospecha' })).toEqual({ ok: true })
+    expect(await got).toEqual({ playerId: a.playerId, sprayId: 'sospecha' })
+  })
+
   it('se juega de punta a punta sin filtrar roles y sobrevive a una recarga', async () => {
     const game: TestClient[] = []
     for (let i = 0; i < 6; i++) game.push(new TestClient(url))

@@ -77,6 +77,19 @@ describe('RoomManager', () => {
     expect(rm.viewFor(host.code, host.playerId).pendingRejoins.length).toBeLessThanOrEqual(5)
   })
 
+  it('sprays: validan id, fase, vida y frecuencia', () => {
+    const { host, others } = fullRoom(5)
+    expect(rm.spray(host.code, host.playerId, 'risa')).toEqual({ ok: true })
+    expect(rm.spray(host.code, host.playerId, 'risa')).toEqual({ error: 'TOO_FAST' })
+    now += 2_600
+    expect(rm.spray(host.code, host.playerId, 'risa')).toEqual({ ok: true })
+    expect(rm.spray(host.code, others[0].playerId, 'dragon')).toEqual({ error: 'INVALID_TARGET' })
+    rm.act(host.code, host.playerId, { type: 'start' })
+    for (const p of [host, ...others]) rm.act(host.code, p.playerId, { type: 'ready' })
+    now += 3_000
+    expect(rm.spray(host.code, others[0].playerId, 'risa')).toEqual({ error: 'WRONG_PHASE' })
+  })
+
   it('acciones avisan cambios y devuelven errores del motor', () => {
     const { host, others } = fullRoom()
     changes = []

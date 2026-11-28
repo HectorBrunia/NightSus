@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { createRoom, joinRoom, updateSettings, effectiveLadrones, startGame, markReady } from '../src/engine/lobby'
+import { createRoom, joinRoom, updateSettings, effectiveLadrones, startGame, markReady, setAvatar, toggleReady } from '../src/engine/lobby'
+import { AVATAR_IDS } from '@nightsus/shared'
 import { mulberry32 } from '../src/engine/rng'
 import { lobbyWith, unwrap } from './helpers'
 
@@ -76,6 +77,32 @@ describe('lobby', () => {
       expect(updateSettings(s, 'p1', bad as never)).toEqual({ ok: false, error: 'INVALID_SETTINGS' })
     const r = unwrap(updateSettings(s, 'p1', { ladrones: 1, hack: 'x'.repeat(10) } as never))
     expect(r.settings).toEqual({ ladrones: 1, revealRoleOnDeath: true })
+  })
+
+  it('cada jugador recibe un avatar al entrar, rotando entre los disponibles', () => {
+    const s = lobbyWith(10)
+    expect(s.players.slice(0, 8).map((p) => p.avatarId)).toEqual([...AVATAR_IDS])
+    expect(s.players[8].avatarId).toBe(AVATAR_IDS[0])
+  })
+
+  it('se puede elegir avatar en el lobby', () => {
+    const s = unwrap(setAvatar(lobbyWith(5), 'p2', 'herrero'))
+    expect(s.players[1].avatarId).toBe('herrero')
+    expect(setAvatar(s, 'p2', 'dragon')).toEqual({ ok: false, error: 'INVALID_TARGET' })
+    expect(setAvatar(s, 'p2', undefined as never)).toEqual({ ok: false, error: 'INVALID_TARGET' })
+    const started = unwrap(startGame(s, 'p1', mulberry32(1)))
+    expect(setAvatar(started, 'p2', 'abuela')).toEqual({ ok: false, error: 'WRONG_PHASE' })
+  })
+
+  it('listo en el lobby se activa y desactiva, y se reinicia al empezar', () => {
+    let s = unwrap(toggleReady(lobbyWith(5), 'p2'))
+    expect(s.players[1].lobbyReady).toBe(true)
+    s = unwrap(toggleReady(s, 'p2'))
+    expect(s.players[1].lobbyReady).toBe(false)
+    s = unwrap(toggleReady(s, 'p3'))
+    const started = unwrap(startGame(s, 'p1', mulberry32(1)))
+    expect(started.players.every((p) => !p.lobbyReady)).toBe(true)
+    expect(toggleReady(started, 'p2')).toEqual({ ok: false, error: 'WRONG_PHASE' })
   })
 
   it('no muta el estado original', () => {

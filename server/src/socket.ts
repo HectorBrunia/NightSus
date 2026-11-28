@@ -20,6 +20,8 @@ const ACTION_TYPES = new Set<ClientAction['type']>([
   'continueToNight',
   'kick',
   'playAgain',
+  'setAvatar',
+  'toggleReady',
 ])
 
 const channel = (code: string, playerId: PlayerId) => `player:${code}:${playerId}`
@@ -142,6 +144,16 @@ export function createServer(opts: { rng?: Rng; staticDir?: string } = {}) {
       if (!a || typeof a !== 'object' || !ACTION_TYPES.has(a.type)) return ack({ ok: false, error: 'WRONG_PHASE' })
       const r = rooms.act(code, playerId, a)
       ack('error' in r ? { ok: false, error: r.error } : { ok: true })
+    })
+
+    on('spray:send', (p, rawAck) => {
+      const ack = safeAck<ActionAck>(rawAck)
+      const { code, playerId } = socket.data
+      if (!code || !playerId) return ack({ ok: false, error: 'NOT_IN_GAME' })
+      const r = rooms.spray(code, playerId, p?.sprayId)
+      if ('error' in r) return ack({ ok: false, error: r.error })
+      for (const id of rooms.playerIds(code)) io.to(channel(code, id)).emit('spray', { playerId, sprayId: p.sprayId })
+      ack({ ok: true })
     })
 
     socket.on('disconnect', () => {

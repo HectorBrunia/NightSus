@@ -10,6 +10,8 @@ const players = ['L1', 'L2', 'D', 'U1', 'U2', 'U3'].map((id) => ({
   connected: true,
   isHost: id === 'L1',
   revealedRole: null,
+  avatarId: 'panadera',
+  ready: false,
 }))
 
 function makeView(meId: string, roleId: string, extra: Partial<PlayerView> = {}): PlayerView {
@@ -99,5 +101,5 @@ it('el policía ve su resultado después de confirmar', () => {
       game={fakeGame().game}
     />,
   )
-  expect(screen.getByText('NombreL1 es ladrón.')).toBeInTheDocument()
+  expect(screen.getByText('NombreL1 es de la mafia.')).toBeInTheDocument()
 })

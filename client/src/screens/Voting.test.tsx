@@ -10,6 +10,8 @@ const players = ['L1', 'D', 'U1', 'U2', 'U3'].map((id) => ({
   connected: true,
   isHost: id === 'L1',
   revealedRole: null,
+  avatarId: 'panadera',
+  ready: false,
 }))
 
 function makeView(extra: Partial<PlayerView> = {}): PlayerView {

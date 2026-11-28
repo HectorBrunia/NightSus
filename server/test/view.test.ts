@@ -92,6 +92,15 @@ describe('viewFor', () => {
     expect(JSON.stringify(v)).not.toContain('"U2":"U3"')
   })
 
+  it('el avatar y el listo son públicos', () => {
+    const s = setupNight()
+    s.players[1].avatarId = 'herrero'
+    s.players[1].lobbyReady = true
+    const p = viewFor(s, 'U1').players[1]
+    expect(p.avatarId).toBe('herrero')
+    expect(p.ready).toBe(true)
+  })
+
   it('al terminar se ven todos los roles', () => {
     const s = setupNight(EIGHT)
     s.phase = 'ended'

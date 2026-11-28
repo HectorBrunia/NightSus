@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { ClientAction, ErrorCode, PlayerId, PlayerView } from '@nightsus/shared'
+import { SPRAY_COOLDOWN_MS, SPRAY_IDS, type ClientAction, type ErrorCode, type PlayerId, type PlayerView } from '@nightsus/shared'
 import { applyAction } from './engine/engine'
 import { createRoom, validName } from './engine/lobby'
 import { transferHost, setConnected } from './engine/admin'
@@ -17,6 +17,7 @@ interface Room {
   lastActivity: number
   disconnectedAt: Map<PlayerId, number>
   rejoins: Map<string, { playerId: PlayerId; name: string }>
+  lastSpray: Map<PlayerId, number>
 }
 
 type Joined = { code: string; playerId: PlayerId; token: string }
@@ -74,6 +75,7 @@ export class RoomManager {
       lastActivity: this.now(),
       disconnectedAt: new Map(),
       rejoins: new Map(),
+      lastSpray: new Map(),
     }
     this.rooms.set(code, room)
     return { code, playerId, token: this.issueToken(room, playerId) }
@@ -160,6 +162,22 @@ export class RoomManager {
     else room.disconnectedAt.set(playerId, this.now())
     room.state = setConnected(room.state, playerId, connected)
     this.onChange(code)
+  }
+
+  /** Valida una reacción: no de noche, no de muertos durante la partida, y con cooldown. */
+  spray(rawCode: string, playerId: PlayerId, sprayId: string): { ok: true } | Err {
+    const room = this.room(rawCode)
+    if (!room) return { error: 'ROOM_NOT_FOUND' }
+    const player = room.state.players.find((p) => p.id === playerId)
+    if (!player) return { error: 'NOT_IN_GAME' }
+    if (!(SPRAY_IDS as readonly string[]).includes(sprayId)) return { error: 'INVALID_TARGET' }
+    const phase = room.state.phase
+    if (phase === 'night' || phase === 'roles') return { error: 'WRONG_PHASE' }
+    if (!player.alive && phase !== 'lobby' && phase !== 'ended') return { error: 'DEAD_PLAYER' }
+    const last = room.lastSpray.get(playerId)
+    if (last !== undefined && this.now() - last < SPRAY_COOLDOWN_MS) return { error: 'TOO_FAST' }
+    room.lastSpray.set(playerId, this.now())
+    return { ok: true }
   }
 
   viewFor(rawCode: string, playerId: PlayerId): PlayerView {

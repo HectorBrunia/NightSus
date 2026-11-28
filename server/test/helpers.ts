@@ -21,7 +21,7 @@ export const DEFAULT_ROLES: Record<string, string> = { L1: 'ladron', P: 'policia
 export function setupNight(roles: Record<string, string> = DEFAULT_ROLES): GameState {
   const ids = Object.keys(roles)
   const s = createRoom('ABCD', { id: ids[0], name: ids[0] })
-  s.players = ids.map((id, i) => ({ id, name: id, roleId: roles[id], alive: true, connected: true, joinOrder: i }))
+  s.players = ids.map((id, i) => ({ id, name: id, roleId: roles[id], alive: true, connected: true, joinOrder: i, avatarId: 'panadera', lobbyReady: false }))
   s.phase = 'night'
   s.round = 1
   return s

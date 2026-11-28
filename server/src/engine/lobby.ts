@@ -1,4 +1,4 @@
-import type { PlayerId, RoleId, RoomSettings } from '@nightsus/shared'
+import { AVATAR_IDS, type PlayerId, type RoleId, type RoomSettings } from '@nightsus/shared'
 import { fail, ok, type GameState, type Result, type Rng } from './types'
 import { shuffle } from './rng'
 
@@ -11,7 +11,9 @@ export function createRoom(code: string, host: { id: PlayerId; name: string }): 
     code,
     hostId: host.id,
     settings: { ladrones: null, revealRoleOnDeath: true },
-    players: [{ id: host.id, name: host.name.trim(), roleId: null, alive: true, connected: true, joinOrder: 0 }],
+    players: [
+      { id: host.id, name: host.name.trim(), roleId: null, alive: true, connected: true, joinOrder: 0, avatarId: AVATAR_IDS[0], lobbyReady: false },
+    ],
     phase: 'lobby',
     round: 0,
     readyIds: [],
@@ -39,7 +41,8 @@ export function joinRoom(s: GameState, p: { id: PlayerId; name: string }): Resul
   if (s.players.some((x) => x.name.toLowerCase() === name.toLowerCase())) return fail('NAME_TAKEN')
   const next = structuredClone(s)
   const joinOrder = Math.max(...s.players.map((x) => x.joinOrder), -1) + 1
-  next.players.push({ id: p.id, name, roleId: null, alive: true, connected: true, joinOrder })
+  const avatarId = AVATAR_IDS[joinOrder % AVATAR_IDS.length]
+  next.players.push({ id: p.id, name, roleId: null, alive: true, connected: true, joinOrder, avatarId, lobbyReady: false })
   return ok(next)
 }
 
@@ -80,10 +83,31 @@ export function startGame(s: GameState, actorId: PlayerId, rng: Rng): Result {
   for (const p of next.players) {
     p.roleId = roles[order.indexOf(p.id)]
     p.alive = true
+    p.lobbyReady = false
   }
   next.phase = 'roles'
   next.round = 1
   next.readyIds = []
+  return ok(next)
+}
+
+export function setAvatar(s: GameState, actorId: PlayerId, avatarId: string): Result {
+  if (s.phase !== 'lobby') return fail('WRONG_PHASE')
+  if (!(AVATAR_IDS as readonly string[]).includes(avatarId)) return fail('INVALID_TARGET')
+  const next = structuredClone(s)
+  const p = next.players.find((x) => x.id === actorId)
+  if (!p) return fail('NOT_IN_GAME')
+  p.avatarId = avatarId
+  return ok(next)
+}
+
+/** "Listo" del lobby: solo informativo, no bloquea el inicio. */
+export function toggleReady(s: GameState, actorId: PlayerId): Result {
+  if (s.phase !== 'lobby') return fail('WRONG_PHASE')
+  const next = structuredClone(s)
+  const p = next.players.find((x) => x.id === actorId)
+  if (!p) return fail('NOT_IN_GAME')
+  p.lobbyReady = !p.lobbyReady
   return ok(next)
 }
 

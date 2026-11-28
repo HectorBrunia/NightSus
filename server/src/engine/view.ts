@@ -55,6 +55,8 @@ export function viewFor(s: GameState, playerId: PlayerId): PlayerView {
       connected: p.connected,
       isHost: p.id === s.hostId,
       revealedRole: revealedRole(p),
+      avatarId: p.avatarId,
+      ready: p.lobbyReady,
     })),
     teammates,
     teammateTargets,
