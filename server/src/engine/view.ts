@@ -63,6 +63,11 @@ export function viewFor(s: GameState, playerId: PlayerId): PlayerView {
     myNightTarget: s.phase === 'night' ? (s.nightActions[me.id] ?? null) : null,
     myVote: s.phase === 'voting' ? (s.votes[me.id] ?? null) : null,
     myVoteConfirmed: s.phase === 'voting' && s.confirmedVotes.includes(me.id),
+    // Votar es público, como levantar la mano en la mesa: se ve en vivo.
+    liveVotes: s.phase === 'voting' ? { ...s.votes } : {},
+    confirmedVoters: s.phase === 'voting' ? [...s.confirmedVotes] : [],
+    myNightReport: s.phase === 'day' ? (s.lastNightReport[me.id] ?? null) : null,
+    chat: [],
     blockedTargets,
     policeResults: s.policeResults
       .filter((r) => r.policeId === me.id)

@@ -75,6 +75,16 @@ describe('noche', () => {
     expect(submitNightAction(s, 'U3', 'U1', mulberry32(1))).toEqual({ ok: false, error: 'DEAD_PLAYER' })
   })
 
+  it('cada uno recibe un informe privado de lo que le pasó a la noche', () => {
+    const s = playNight(setupNight(), { L1: 'U1', P: 'U1', D: 'U1', U1: 'U2', U2: 'U3', U3: 'U1' })
+    expect(s.lastNightReport.U1).toEqual({ attacked: true, protected: true, investigated: true, killed: false })
+    expect(s.lastNightReport.U2).toBeUndefined()
+    const k = playNight(setupNight(), { L1: 'U1', P: 'U2', D: 'U3', U1: 'U2', U2: 'U3', U3: 'U1' })
+    expect(k.lastNightReport.U1).toEqual({ attacked: true, protected: false, investigated: false, killed: true })
+    expect(k.lastNightReport.U2).toEqual({ attacked: false, protected: false, investigated: true, killed: false })
+    expect(k.lastNightReport.U3).toEqual({ attacked: false, protected: true, investigated: false, killed: false })
+  })
+
   it('la noche espera a todos los vivos', () => {
     const s = playNight(setupNight(), { L1: 'U1', P: 'L1', D: 'U2', U1: 'U2', U2: 'U3' })
     expect(s.phase).toBe('night')

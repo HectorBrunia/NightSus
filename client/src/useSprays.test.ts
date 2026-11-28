@@ -44,3 +44,10 @@ it('ignora sprays desconocidos', () => {
   act(() => f.fire('spray', { playerId: 'p2', sprayId: 'dragon' }))
   expect(result.current.active).toEqual({})
 })
+
+it('marca los sprays fantasma', () => {
+  const f = fakeSocket()
+  const { result } = renderHook(() => useSprays(f.socket))
+  act(() => f.fire('spray', { playerId: 'p3', sprayId: 'risa', ghost: true }))
+  expect(result.current.active.p3?.ghost).toBe(true)
+})

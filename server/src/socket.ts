@@ -152,8 +152,18 @@ export function createServer(opts: { rng?: Rng; staticDir?: string } = {}) {
       if (!code || !playerId) return ack({ ok: false, error: 'NOT_IN_GAME' })
       const r = rooms.spray(code, playerId, p?.sprayId)
       if ('error' in r) return ack({ ok: false, error: r.error })
-      for (const id of rooms.playerIds(code)) io.to(channel(code, id)).emit('spray', { playerId, sprayId: p.sprayId })
+      // Las reacciones fantasma solo las ven otros eliminados.
+      const to = r.ghost ? rooms.ghostIds(code) : rooms.playerIds(code)
+      for (const id of to) io.to(channel(code, id)).emit('spray', { playerId, sprayId: p.sprayId, ghost: r.ghost })
       ack({ ok: true })
+    })
+
+    on('chat:send', (p, rawAck) => {
+      const ack = safeAck<ActionAck>(rawAck)
+      const { code, playerId } = socket.data
+      if (!code || !playerId) return ack({ ok: false, error: 'NOT_IN_GAME' })
+      const r = rooms.chat(code, playerId, p?.text)
+      ack('error' in r ? { ok: false, error: r.error } : { ok: true })
     })
 
     socket.on('disconnect', () => {

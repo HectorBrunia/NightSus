@@ -27,6 +27,10 @@ function makeView(extra: Partial<PlayerView> = {}): PlayerView {
     myNightTarget: null,
     myVote: null,
     myVoteConfirmed: false,
+    liveVotes: {},
+    confirmedVoters: [],
+    myNightReport: null,
+    chat: [],
     blockedTargets: [],
     policeResults: [],
     progress: { done: 0, total: 5 },
@@ -73,4 +77,17 @@ it('después de confirmar ya no se puede cambiar', () => {
   expect(screen.getByText('Votaste a NombreU2.')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /NombreU2/ })).toBeNull()
   expect(screen.getByText(/Confirmaron \(1\/5\)/)).toBeInTheDocument()
+})
+
+it('durante el debate se ve cuántos votos tiene cada uno y quién lo vota', () => {
+  const { container } = render(
+    <Voting view={makeView({ liveVotes: { L1: 'U2', D: 'U2', U3: 'nadie' }, confirmedVoters: ['D'] })} game={fakeGame().game} />,
+  )
+  const u2 = screen.getByRole('button', { name: /^NombreU2/ })
+  expect(u2).toHaveTextContent('2 votos')
+  expect(u2.querySelectorAll('.voter')).toHaveLength(2)
+  expect(u2.querySelectorAll('.voter.confirmed')).toHaveLength(1)
+  expect(screen.getByRole('button', { name: /Nadie/ })).toHaveTextContent('1 voto')
+  expect(screen.getByRole('button', { name: /^NombreU3/ })).not.toHaveTextContent('voto')
+  expect(container).toBeTruthy()
 })

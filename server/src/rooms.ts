@@ -1,5 +1,13 @@
 import { randomUUID } from 'node:crypto'
-import { SPRAY_COOLDOWN_MS, SPRAY_IDS, type ClientAction, type ErrorCode, type PlayerId, type PlayerView } from '@nightsus/shared'
+import {
+  SPRAY_COOLDOWN_MS,
+  SPRAY_IDS,
+  type ChatMessage,
+  type ClientAction,
+  type ErrorCode,
+  type PlayerId,
+  type PlayerView,
+} from '@nightsus/shared'
 import { applyAction } from './engine/engine'
 import { createRoom, validName } from './engine/lobby'
 import { transferHost, setConnected } from './engine/admin'
@@ -10,6 +18,9 @@ export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 export const ROOM_TTL_MS = 2 * 60 * 60 * 1000
 export const HOST_GRACE_MS = 60 * 1000
 export const MAX_PENDING_REJOINS = 5
+export const CHAT_MAX_MESSAGES = 100
+export const CHAT_MAX_LENGTH = 200
+export const CHAT_COOLDOWN_MS = 700
 
 interface Room {
   state: GameState
@@ -18,6 +29,8 @@ interface Room {
   disconnectedAt: Map<PlayerId, number>
   rejoins: Map<string, { playerId: PlayerId; name: string }>
   lastSpray: Map<PlayerId, number>
+  chat: ChatMessage[]
+  lastChat: Map<PlayerId, number>
 }
 
 type Joined = { code: string; playerId: PlayerId; token: string }
@@ -76,6 +89,8 @@ export class RoomManager {
       disconnectedAt: new Map(),
       rejoins: new Map(),
       lastSpray: new Map(),
+      chat: [],
+      lastChat: new Map(),
     }
     this.rooms.set(code, room)
     return { code, playerId, token: this.issueToken(room, playerId) }
@@ -164,28 +179,71 @@ export class RoomManager {
     this.onChange(code)
   }
 
-  /** Valida una reacción: no de noche, no de muertos durante la partida, y con cooldown. */
-  spray(rawCode: string, playerId: PlayerId, sprayId: string): { ok: true } | Err {
+/** Un eliminado durante la partida: solo habla con otros eliminados. */
+  private isGhost(room: Room, playerId: PlayerId): boolean {
+    const p = room.state.players.find((x) => x.id === playerId)
+    const inGame = room.state.phase !== 'lobby' && room.state.phase !== 'ended'
+    return !!p && !p.alive && inGame
+  }
+
+  /** Mensaje de chat. Los eliminados escriben en el cementerio. */
+  chat(rawCode: string, playerId: PlayerId, rawText: string): { ok: true } | Err {
+    const code = this.normalizeCode(rawCode)
+    const room = this.rooms.get(code)
+    if (!room) return { error: 'ROOM_NOT_FOUND' }
+    const player = room.state.players.find((p) => p.id === playerId)
+    if (!player) return { error: 'NOT_IN_GAME' }
+    const text = String(rawText ?? '').trim()
+    if (!text || text.length > CHAT_MAX_LENGTH) return { error: 'MESSAGE_INVALID' }
+    const last = room.lastChat.get(playerId)
+    if (last !== undefined && this.now() - last < CHAT_COOLDOWN_MS) return { error: 'TOO_FAST' }
+    room.lastChat.set(playerId, this.now())
+    room.chat.push({
+      id: randomUUID(),
+      playerId,
+      name: player.name,
+      avatarId: player.avatarId,
+      text,
+      channel: this.isGhost(room, playerId) ? 'cementerio' : 'general',
+      at: this.now(),
+    })
+    if (room.chat.length > CHAT_MAX_MESSAGES) room.chat.splice(0, room.chat.length - CHAT_MAX_MESSAGES)
+    room.lastActivity = this.now()
+    this.onChange(code)
+    return { ok: true }
+  }
+
+  /** Valida una reacción: no de noche para los vivos y con cooldown. Las de eliminados son fantasmas. */
+  spray(rawCode: string, playerId: PlayerId, sprayId: string): { ok: true; ghost: boolean } | Err {
     const room = this.room(rawCode)
     if (!room) return { error: 'ROOM_NOT_FOUND' }
     const player = room.state.players.find((p) => p.id === playerId)
     if (!player) return { error: 'NOT_IN_GAME' }
     if (!(SPRAY_IDS as readonly string[]).includes(sprayId)) return { error: 'INVALID_TARGET' }
     const phase = room.state.phase
-    if (phase === 'night' || phase === 'roles') return { error: 'WRONG_PHASE' }
-    if (!player.alive && phase !== 'lobby' && phase !== 'ended') return { error: 'DEAD_PLAYER' }
+    const ghost = this.isGhost(room, playerId)
+    if (phase === 'roles' || (phase === 'night' && !ghost)) return { error: 'WRONG_PHASE' }
     const last = room.lastSpray.get(playerId)
     if (last !== undefined && this.now() - last < SPRAY_COOLDOWN_MS) return { error: 'TOO_FAST' }
     room.lastSpray.set(playerId, this.now())
-    return { ok: true }
+    return { ok: true, ghost }
   }
 
   viewFor(rawCode: string, playerId: PlayerId): PlayerView {
     const room = this.room(rawCode)
     if (!room) throw new Error('ROOM_NOT_FOUND')
     const view = viewFor(room.state, playerId)
+    // El cementerio lo leen los eliminados; al terminar (o en la sala), todos.
+    const readsGraveyard = this.isGhost(room, playerId) || room.state.phase === 'ended' || room.state.phase === 'lobby'
+    view.chat = room.chat.filter((m) => m.channel === 'general' || readsGraveyard)
     if (view.me.isHost) view.pendingRejoins = [...room.rejoins].map(([requestId, r]) => ({ requestId, name: r.name }))
     return view
+  }
+
+  /** Jugadores eliminados durante la partida (destinatarios de lo fantasma). */
+  ghostIds(rawCode: string): PlayerId[] {
+    const room = this.room(rawCode)
+    return room ? room.state.players.filter((p) => this.isGhost(room, p.id)).map((p) => p.id) : []
   }
 
   playerIds(rawCode: string): PlayerId[] {

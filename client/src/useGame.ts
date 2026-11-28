@@ -116,6 +116,11 @@ export function useGame(socket: GameSocket) {
     [socket, fail],
   )
 
+  const sendChat = useCallback(
+    (text: string) => new Promise<ActResult>((resolve) => socket.emit('chat:send', { text }, resolve)),
+    [socket],
+  )
+
   const resolveRejoin = useCallback(
     (requestId: string, approve: boolean) => socket.emit('host:resolveRejoin', { requestId, approve }, () => {}),
     [socket],
@@ -138,6 +143,7 @@ export function useGame(socket: GameSocket) {
     join,
     requestRejoin,
     act,
+    sendChat,
     resolveRejoin,
     leave,
   }

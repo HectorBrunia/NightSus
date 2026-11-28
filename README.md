@@ -14,7 +14,11 @@ El Mafia, el juego de deducción social que se juega en Argentina, en versión w
 4. **Votación:** cada uno elige a quién echar y puede cambiar su voto mientras se sigue debatiendo. Cuando está seguro, lo confirma. Cuando confirmaron todos, se cuentan los votos: se echa a alguien solo si lo vota más de la mitad de los vivos. Al terminar se muestra quién votó a quién.
 5. Gana el pueblo si expulsa a toda la mafia. Gana la mafia si llega a ser tan numerosa como el resto.
 
-Durante el día y la votación se pueden mandar **reacciones** (sospecha, risa, enojo…) que aparecen sobre tu personaje en el celular de todos.
+Durante el día y la votación se pueden mandar **reacciones** (sospecha, risa, enojo…) que aparecen sobre tu personaje en el celular de todos. Hay un **chat** siempre abierto, y en la votación se ve en vivo cuántos votos tiene cada uno y quién lo vota.
+
+Al amanecer, cada uno recibe en privado lo que le pasó: si lo atacaron y el médico lo salvó, si el médico lo cuidó o si el detective lo investigó.
+
+Los **eliminados** siguen jugando a su manera: tienen el chat del **cementerio** (solo lo leen otros eliminados hasta que termina la partida) y **reacciones fantasma** que solo ven ellos. Así pueden comentar sin ayudar a los vivos.
 
 El anfitrión puede elegir cuántos integrantes tiene la mafia y si se revela el rol de quien muere. También puede sacar a un jugador que se fue y aceptar a alguien que quiere volver desde otro celular.
 

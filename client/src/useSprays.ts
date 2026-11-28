@@ -4,7 +4,7 @@ import type { GameSocket } from './useGame'
 
 export const SPRAY_VISIBLE_MS = 2200
 
-type Active = Record<PlayerId, { sprayId: string; key: number }>
+type Active = Record<PlayerId, { sprayId: string; key: number; ghost: boolean }>
 
 /** Reacciones en vivo: las que llegan del servidor y el envío con cooldown. */
 export function useSprays(socket: GameSocket) {
@@ -15,10 +15,10 @@ export function useSprays(socket: GameSocket) {
   const counter = useRef(0)
 
   useEffect(() => {
-    const onSpray = (p: { playerId: PlayerId; sprayId: string }) => {
+    const onSpray = (p: { playerId: PlayerId; sprayId: string; ghost?: boolean }) => {
       if (!(SPRAY_IDS as readonly string[]).includes(p?.sprayId)) return
       const key = ++counter.current
-      setActive((a) => ({ ...a, [p.playerId]: { sprayId: p.sprayId, key } }))
+      setActive((a) => ({ ...a, [p.playerId]: { sprayId: p.sprayId, key, ghost: !!p.ghost } }))
       clearTimeout(timers.current[p.playerId])
       timers.current[p.playerId] = setTimeout(() => {
         setActive((a) => {

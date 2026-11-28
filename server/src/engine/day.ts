@@ -88,6 +88,7 @@ export function playAgain(s: GameState, actorId: PlayerId): Result {
     votes: {},
     confirmedVotes: [],
     lastNight: null,
+    lastNightReport: {},
     lastVote: null,
     lastDoctorTarget: null,
     policeResults: [],

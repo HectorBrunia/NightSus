@@ -41,6 +41,7 @@ export type ErrorCode =
   | 'NOT_IN_GAME'
   | 'NO_VOTE'
   | 'TOO_FAST'
+  | 'MESSAGE_INVALID'
 
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   ROOM_NOT_FOUND: 'No existe una sala con ese código.',
@@ -58,7 +59,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   INVALID_TOKEN: 'Tu sesión ya no es válida.',
   NOT_IN_GAME: 'No hay nadie con ese nombre en la partida.',
   NO_VOTE: 'Elegí a alguien antes de confirmar.',
-  TOO_FAST: 'Esperá un momento antes de mandar otra reacción.',
+  TOO_FAST: 'Esperá un momento antes de mandar otra cosa.',
+  MESSAGE_INVALID: 'El mensaje tiene que tener entre 1 y 200 letras.',
 }
 
 export interface PlayerSummary {
@@ -74,6 +76,26 @@ export interface PlayerSummary {
   ready: boolean
 }
 
+/** Lo que le pasó a un jugador durante la noche. Solo lo ve ese jugador. */
+export interface NightReport {
+  attacked: boolean
+  protected: boolean
+  investigated: boolean
+  killed: boolean
+}
+
+export type ChatChannel = 'general' | 'cementerio'
+
+export interface ChatMessage {
+  id: string
+  playerId: PlayerId
+  name: string
+  avatarId: string
+  text: string
+  channel: ChatChannel
+  at: number
+}
+
 export interface PlayerView {
   code: string
   phase: Phase
@@ -86,6 +108,13 @@ export interface PlayerView {
   myNightTarget: PlayerId | null
   myVote: PlayerId | 'nadie' | null
   myVoteConfirmed: boolean
+  /** Durante la votación: el voto actual de cada uno (cambia hasta que confirma). */
+  liveVotes: Record<PlayerId, PlayerId | 'nadie'>
+  confirmedVoters: PlayerId[]
+  /** De día: qué te pasó a vos anoche. */
+  myNightReport: NightReport | null
+  /** Mensajes que este jugador puede leer. */
+  chat: ChatMessage[]
   blockedTargets: PlayerId[]
   policeResults: { round: number; targetId: PlayerId; isLadron: boolean }[]
   progress: { done: number; total: number } | null
@@ -109,6 +138,7 @@ export interface ClientToServerEvents {
   'host:resolveRejoin': (p: { requestId: string; approve: boolean }, ack: ActionAck) => void
   'game:action': (a: ClientAction, ack: ActionAck) => void
   'spray:send': (p: { sprayId: string }, ack: ActionAck) => void
+  'chat:send': (p: { text: string }, ack: ActionAck) => void
 }
 
 export interface ServerToClientEvents {
@@ -118,5 +148,5 @@ export interface ServerToClientEvents {
   /** El host te sacó de la sala en el lobby. */
   kicked: () => void
   /** Alguien de la sala mandó una reacción. */
-  spray: (p: { playerId: PlayerId; sprayId: string }) => void
+  spray: (p: { playerId: PlayerId; sprayId: string; ghost: boolean }) => void
 }

@@ -1,4 +1,4 @@
-import type { ClientAction, ErrorCode, Phase, PlayerId, RoleId, RoomSettings, TeamId } from '@nightsus/shared'
+import type { ClientAction, ErrorCode, NightReport, Phase, PlayerId, RoleId, RoomSettings, TeamId } from '@nightsus/shared'
 
 export type Rng = () => number
 
@@ -31,6 +31,8 @@ export interface GameState {
   nightActions: Record<PlayerId, PlayerId>
   lastDoctorTarget: PlayerId | null
   lastNight: { killedId: PlayerId | null } | null
+  /** Informe privado de la última noche, por jugador. */
+  lastNightReport: Record<PlayerId, NightReport>
   /** Voto actual de cada uno; se puede cambiar hasta confirmarlo. */
   votes: Record<PlayerId, PlayerId | 'nadie'>
   confirmedVotes: PlayerId[]

@@ -1,5 +1,6 @@
 import type { PlayerId } from '@nightsus/shared'
 import { getRole, type NightContext } from './roles/registry'
+import { mark } from './roles/types'
 import { fail, findPlayer, ok, type GameState, type Result, type Rng } from './types'
 import { applyWinner } from './win'
 
@@ -28,7 +29,7 @@ export function advanceNight(s: GameState, rng: Rng): GameState {
 }
 
 export function resolveNight(s: GameState, rng: Rng): GameState {
-  const ctx: NightContext = { state: structuredClone(s), protectedIds: [], killVotes: {}, deaths: [], rng }
+  const ctx: NightContext = { state: structuredClone(s), protectedIds: [], killVotes: {}, deaths: [], rng, report: {} }
   const actors = ctx.state.players.filter((p) => p.alive && p.id in s.nightActions)
   const roleIds = [...new Set(actors.map((p) => p.roleId!))]
     .filter((id) => getRole(id).night)
@@ -39,7 +40,11 @@ export function resolveNight(s: GameState, rng: Rng): GameState {
     hook.resolve?.(ctx)
   }
   const next = ctx.state
-  for (const id of ctx.deaths) findPlayer(next, id)!.alive = false
+  for (const id of ctx.deaths) {
+    findPlayer(next, id)!.alive = false
+    mark(ctx, id, 'killed')
+  }
+  next.lastNightReport = ctx.report
   next.lastNight = { killedId: ctx.deaths[0] ?? null }
   next.nightActions = {}
   next.phase = 'day'

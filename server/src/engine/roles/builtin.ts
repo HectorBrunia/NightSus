@@ -1,5 +1,5 @@
 import { pick } from '../rng'
-import { isAliveId, type RoleDefinition } from './types'
+import { isAliveId, mark, type RoleDefinition } from './types'
 
 export const ladron: RoleDefinition = {
   id: 'ladron',
@@ -20,6 +20,7 @@ export const ladron: RoleDefinition = {
       // Orden estable (orden de jugadores) para que el azar sea reproducible.
       const tied = ctx.state.players.map((p) => p.id).filter((id) => tally[id] === max)
       const victim = tied.length === 1 ? tied[0] : pick(tied, ctx.rng)
+      mark(ctx, victim, 'attacked')
       if (!ctx.protectedIds.includes(victim)) ctx.deaths.push(victim)
     },
   },
@@ -40,7 +41,7 @@ export const policia: RoleDefinition = {
         isLadron: s.players.find((p) => p.id === target)!.roleId === 'ladron',
       })
     },
-    apply: () => {},
+    apply: (ctx, _actor, target) => mark(ctx, target, 'investigated'),
   },
 }
 
@@ -53,6 +54,7 @@ export const doctor: RoleDefinition = {
     validTarget: (s, _actor, target) => isAliveId(s, target) && target !== s.lastDoctorTarget,
     apply: (ctx, _actor, target) => {
       ctx.protectedIds.push(target)
+      mark(ctx, target, 'protected')
       ctx.state.lastDoctorTarget = target
     },
   },

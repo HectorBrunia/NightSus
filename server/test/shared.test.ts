@@ -9,6 +9,6 @@ describe('shared', () => {
     expect(ROLE_META.doctor.team).toBe('pueblo')
   })
   it('cada ErrorCode tiene mensaje', () => {
-    expect(Object.keys(ERROR_MESSAGES)).toHaveLength(16)
+    expect(Object.keys(ERROR_MESSAGES)).toHaveLength(17)
   })
 })

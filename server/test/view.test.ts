@@ -79,17 +79,30 @@ describe('viewFor', () => {
     expect(JSON.stringify(v)).not.toMatch(/"L1":"U1"|hasActed|acted/)
   })
 
-  it('en la votación se ve el voto propio y cuántos confirmaron, no a quién votaron', () => {
+  it('en la votación se ven en vivo los votos de todos y quién ya confirmó', () => {
     const s = setupNight()
     s.phase = 'voting'
     s.votes = { U1: 'U2', U2: 'U3' }
     s.confirmedVotes = ['U2']
-    const v = viewFor(s, 'U1')
-    expect(v.myVote).toBe('U2')
-    expect(v.myVoteConfirmed).toBe(false)
+    const v = viewFor(s, 'U3')
+    expect(v.liveVotes).toEqual({ U1: 'U2', U2: 'U3' })
+    expect(v.confirmedVoters).toEqual(['U2'])
+    expect(viewFor(s, 'U1').myVote).toBe('U2')
     expect(viewFor(s, 'U2').myVoteConfirmed).toBe(true)
     expect(v.progress).toEqual({ done: 1, total: 6 })
-    expect(JSON.stringify(v)).not.toContain('"U2":"U3"')
+    s.phase = 'day'
+    expect(viewFor(s, 'U3').liveVotes).toEqual({})
+  })
+
+  it('el informe nocturno es solo del propio jugador y solo de día', () => {
+    const s = setupNight()
+    s.phase = 'day'
+    s.lastNightReport = { U1: { attacked: true, protected: true, investigated: false, killed: false } }
+    expect(viewFor(s, 'U1').myNightReport).toEqual({ attacked: true, protected: true, investigated: false, killed: false })
+    expect(viewFor(s, 'U2').myNightReport).toBeNull()
+    expect(JSON.stringify(viewFor(s, 'U2'))).not.toContain('attacked')
+    s.phase = 'voting'
+    expect(viewFor(s, 'U1').myNightReport).toBeNull()
   })
 
   it('el avatar y el listo son públicos', () => {

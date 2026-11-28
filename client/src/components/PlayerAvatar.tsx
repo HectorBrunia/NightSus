@@ -43,7 +43,7 @@ export function PlayerAvatar({ player, size = 'md', selected, show = {}, classNa
           <WifiOff size={13} />
         </span>
       )}
-      {src && <img key={spray!.key} className="spray" src={src} alt="" />}
+      {src && <img key={spray!.key} className={`spray${spray!.ghost ? ' ghost' : ''}`} src={src} alt="" />}
     </div>
   )
 }

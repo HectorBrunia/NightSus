@@ -120,7 +120,18 @@ describe('partida completa por sockets', () => {
     await b.enter('room:join', { code: a.code, name: 'Beto' })
     const got = new Promise<{ playerId: string; sprayId: string }>((res) => b.socket.on('spray' as never, res as never))
     expect(await a.emit('spray:send', { sprayId: 'sospecha' })).toEqual({ ok: true })
-    expect(await got).toEqual({ playerId: a.playerId, sprayId: 'sospecha' })
+    expect(await got).toEqual({ playerId: a.playerId, sprayId: 'sospecha', ghost: false })
+  })
+
+  it('un mensaje de chat llega en la vista de todos', async () => {
+    const a = new TestClient(url)
+    const b = new TestClient(url)
+    clients.push(a, b)
+    await a.enter('room:create', { name: 'Ana' })
+    await b.enter('room:join', { code: a.code, name: 'Beto' })
+    expect(await a.emit('chat:send', { text: 'buenas' })).toEqual({ ok: true })
+    const v = await b.waitFor((v) => (v as any).chat?.length === 1)
+    expect((v as any).chat[0]).toMatchObject({ name: 'Ana', text: 'buenas' })
   })
 
   it('se juega de punta a punta sin filtrar roles y sobrevive a una recarga', async () => {

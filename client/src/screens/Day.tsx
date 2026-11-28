@@ -3,18 +3,21 @@ import { assets } from '../assets'
 import type { Game } from '../useGame'
 import { PlayerAvatar } from '../components/PlayerAvatar'
 import { Dock, GameButton, PhaseBanner } from '../components/ui'
+import { NightReportOverlay } from '../components/NightReportOverlay'
 
 /** Amanecer + plaza: qué pasó a la noche y quiénes siguen en el pueblo. */
 export function Day({ view, game }: { view: PlayerView; game: Game }) {
   const killed = view.lastNight?.killedId ? view.players.find((p) => p.id === view.lastNight!.killedId) : null
   const killedRole = killed?.revealedRole ? ROLE_META[killed.revealedRole]?.name : null
   const alive = view.players.filter((p) => p.alive)
+  const dead = view.players.filter((p) => !p.alive)
 
   return (
     <>
       <div className="dawn" aria-hidden>
         <img src={assets.icons.sol} alt="" />
       </div>
+      <NightReportOverlay report={view.myNightReport} />
       <PhaseBanner kind="day" title="Día" sub={`Ronda ${view.round} · ${alive.length} vivos`} />
 
       <div className="parchment center stack reveal-in" role="status">
@@ -46,6 +49,20 @@ export function Day({ view, game }: { view: PlayerView; game: Game }) {
           ))}
         </div>
       </section>
+
+      {dead.length > 0 && (
+        <section className="parchment stack graveyard">
+          <h3>En el cementerio</h3>
+          <div className="row" style={{ flexWrap: 'wrap', gap: 14 }}>
+            {dead.map((p) => (
+              <div key={p.id} className="stack" style={{ alignItems: 'center', gap: 2 }}>
+                <PlayerAvatar player={p} size="sm" show={{ status: true }} />
+                <span style={{ fontSize: 12, fontWeight: 800 }}>{p.name}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <Dock>
         {view.me.isHost ? (

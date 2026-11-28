@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { PlayerId, PlayerSummary } from '@nightsus/shared'
 import { PlayerAvatar } from './PlayerAvatar'
 import { Dock, GameButton } from './ui'
@@ -15,6 +15,8 @@ interface Props {
   initialSelected?: PlayerId | 'nadie' | null
   /** Se llama en cada toque, antes de confirmar (para guardar una elección que se puede cambiar). */
   onSelect?: (targetId: PlayerId | 'nadie') => void
+  /** Contenido extra dentro de cada tarjeta (por ejemplo, los votos que tiene). */
+  extra?: (id: PlayerId | 'nadie') => ReactNode
   /** Devuelve si la acción salió bien; si no, se puede volver a elegir. */
   onConfirm: (targetId: PlayerId | 'nadie') => Promise<boolean>
 }
@@ -30,6 +32,7 @@ export function PlayerPicker({
   confirmVariant = 'primary',
   initialSelected = null,
   onSelect,
+  extra,
   onConfirm,
 }: Props) {
   const [selected, setSelectedState] = useState<PlayerId | 'nadie' | null>(initialSelected)
@@ -56,6 +59,7 @@ export function PlayerPicker({
               <PlayerAvatar player={p} selected={selected === p.id} />
               <span className="pname">{p.name}</span>
               {hint && <span className="hint">{hint}</span>}
+              {extra?.(p.id)}
             </button>
           )
         })}
@@ -65,6 +69,7 @@ export function PlayerPicker({
               ✕
             </span>
             <span className="pname">Nadie</span>
+            {extra?.('nadie')}
           </button>
         )}
       </div>

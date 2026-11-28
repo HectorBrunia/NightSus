@@ -1,4 +1,4 @@
-import type { PlayerId, RoleId, TeamId } from '@nightsus/shared'
+import type { NightReport, PlayerId, RoleId, TeamId } from '@nightsus/shared'
 import type { GameState, Rng } from '../types'
 
 export interface NightContext {
@@ -8,6 +8,13 @@ export interface NightContext {
   killVotes: Record<PlayerId, PlayerId>
   deaths: PlayerId[]
   rng: Rng
+  report: Record<PlayerId, NightReport>
+}
+
+/** Anota algo en el informe privado de un jugador. */
+export function mark(ctx: NightContext, id: PlayerId, what: keyof NightReport): void {
+  ctx.report[id] ??= { attacked: false, protected: false, investigated: false, killed: false }
+  ctx.report[id][what] = true
 }
 
 export interface PhaseHook {

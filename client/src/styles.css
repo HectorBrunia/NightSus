@@ -403,6 +403,64 @@ p { margin: 0; }
 
 .enter { animation: reveal-in 450ms var(--ease-spring) both; }
 
+/* ---------- Votos en vivo ---------- */
+.tally { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.prow .tally { flex-direction: row; gap: 8px; }
+.tally .count { font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: var(--mafia); color: var(--cream); }
+.tally .voters { display: flex; flex-wrap: wrap; justify-content: center; }
+.tally .voter { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; border: 2px solid var(--parchment); margin-left: -6px; background: var(--parchment-2); animation: pop-in 260ms var(--ease-spring) both; }
+.tally .voter:first-child { margin-left: 0; }
+.tally .voter.confirmed { border-color: var(--village); box-shadow: 0 0 0 1px var(--village); }
+@keyframes pop-in { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Aviso de la noche ---------- */
+.report-backdrop { position: fixed; inset: 0; z-index: 35; display: grid; place-items: center; padding: 24px 16px; background: rgba(10, 12, 24, 0.6); animation: fade-in 400ms 1100ms both; }
+.report { width: min(100%, 380px); animation: reveal-in 600ms 1200ms var(--ease-spring) both; }
+.report-line { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.report-line + .report-line { padding-top: 12px; border-top: 1px dashed var(--parchment-edge); }
+.report-icon { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; color: var(--cream); border: 3px solid #2e1a11; box-shadow: 0 4px 0 #2e1a11; }
+.report-line.killed .report-icon { background: radial-gradient(circle, #3b3b55, var(--night)); animation: sink 1.6s ease-in-out 1.6s infinite alternate; }
+.report-line.saved .report-icon { background: radial-gradient(circle, #8fb36a, var(--village)); animation: heartbeat 1.2s ease-in-out 1.6s infinite; }
+.report-line.protected .report-icon { background: radial-gradient(circle, #8fb36a, var(--village)); animation: shield-glow 2s ease-in-out 1.6s infinite; }
+.report-line.investigated .report-icon { background: radial-gradient(circle, #8a7cc4, var(--mystery)); animation: sneak 2.4s ease-in-out 1.6s infinite; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.08); } }
+@keyframes shield-glow { 0%, 100% { box-shadow: 0 4px 0 #2e1a11, 0 0 0 0 rgba(101, 123, 69, 0.6); } 50% { box-shadow: 0 4px 0 #2e1a11, 0 0 0 14px rgba(101, 123, 69, 0); } }
+@keyframes sneak { 0%, 100% { transform: translateX(-6px) rotate(-6deg); } 50% { transform: translateX(6px) rotate(6deg); } }
+@keyframes sink { from { transform: translateY(0); filter: brightness(1); } to { transform: translateY(4px); filter: brightness(0.7); } }
+
+/* ---------- Chat ---------- */
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.chat-list { list-style: none; margin: 0; padding: 4px 2px; display: flex; flex-direction: column; gap: 8px; max-height: 48dvh; overflow-y: auto; }
+.msg { display: flex; gap: 8px; align-items: flex-start; animation: pop-in 220ms ease both; }
+.msg-avatar { width: 34px; height: 34px; flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 15%; border: 2px solid var(--wood); background: var(--parchment-2); }
+.msg-body { display: flex; flex-direction: column; padding: 6px 10px; border-radius: 4px 12px 12px 12px; background: #fff8ea; border: 1.5px solid var(--parchment-edge); max-width: 82%; }
+.msg.mine { flex-direction: row-reverse; }
+.msg.mine .msg-body { border-radius: 12px 4px 12px 12px; background: #f2e2bd; }
+.msg-name { font-size: 12px; font-weight: 900; color: var(--wood); display: flex; gap: 6px; align-items: center; }
+.msg-text { font-weight: 700; overflow-wrap: anywhere; }
+.msg-tag { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--mystery); }
+.msg.ghost .msg-body { background: rgba(103, 90, 157, 0.12); border-color: rgba(103, 90, 157, 0.45); border-style: dashed; }
+.msg.ghost .msg-avatar { filter: grayscale(1); opacity: 0.75; }
+.chat-form { display: flex; gap: 8px; }
+.chat-form .ginput { min-height: 48px; font-size: 16px; }
+.chat-form .icon-btn { width: 48px; height: 48px; }
+.chat-form .icon-btn:disabled { opacity: 0.5; }
+
+/* ---------- Navegación: icono arriba, texto abajo ---------- */
+.navbar .icon-btn { position: relative; flex-direction: column; gap: 1px; height: 52px; font-size: 12px; padding: 0 6px; }
+.unread { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--mafia); color: var(--cream); font-size: 11px; font-weight: 900; display: grid; place-items: center; border: 2px solid var(--wood-dark); }
+
+/* ---------- Sprays fantasma ---------- */
+.avatar .spray.ghost { filter: grayscale(0.6) drop-shadow(0 0 8px rgba(180, 190, 255, 0.8)); opacity: 0.75; animation-name: spray-ghost; }
+@keyframes spray-ghost {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+  15% { opacity: 0.75; transform: translate(-50%, 0) scale(1); }
+  50% { transform: translate(calc(-50% + 5px), -6px) scale(1); }
+  85% { opacity: 0.7; transform: translate(calc(-50% - 5px), -12px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -20px) scale(0.95); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .dawn { display: none; }
