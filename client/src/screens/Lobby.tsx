@@ -103,7 +103,7 @@ export function Lobby({ view, game }: { view: PlayerView; game: Game }) {
       </section>
 
       <section className="parchment stack">
-        <h2>En la plaza</h2>
+        <h2>En la taberna</h2>
         <Roster view={view} game={game} lobby />
       </section>
 

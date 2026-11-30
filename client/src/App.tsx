@@ -21,6 +21,8 @@ import { GameButton } from './components/ui'
 export function themeFor(view: PlayerView | null): Theme {
   if (!view) return 'night'
   switch (view.phase) {
+    case 'lobby':
+      return 'tavern'
     case 'day':
     case 'voting':
     case 'voteResult':
@@ -68,7 +70,7 @@ export default function App() {
         ) : view ? (
           <main className="screen">
             <header className="topbar">
-              <span className="brand">Night Sus</span>
+              {view.phase === 'lobby' ? <span /> : <span className="brand">Night Sus</span>}
               <span className="chip">Sala {view.code}</span>
             </header>
             <div className="spacer" style={{ height: 'calc(min(100vw, 560px) * 0.12)' }} />

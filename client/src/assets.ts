@@ -9,6 +9,7 @@ export const assets = {
   backgrounds: {
     dia: `${base}/backgrounds/dia.webp`,
     noche: `${base}/backgrounds/noche.webp`,
+    taberna: `${base}/backgrounds/taberna.webp`,
   },
   icons: {
     farol: `${base}/icons/farol.webp`,

@@ -461,6 +461,22 @@ p { margin: 0; }
   100% { opacity: 0; transform: translate(-50%, -20px) scale(0.95); }
 }
 
+/* ---------- Taberna (sala de espera) ---------- */
+.village .tavern { opacity: 0; transition: opacity 700ms ease; }
+.village .tavern img {
+  width: 100%; height: 100%; object-fit: cover;
+  /* En vertical se ve la zona de la chimenea. */
+  object-position: 38% 50%;
+}
+/* Oscurece un poco para que los paneles se lean, más abajo que arriba. */
+.village .tavern::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 10, 4, 0.15), rgba(20, 10, 4, 0.45) 55%, rgba(20, 10, 4, 0.7)); }
+.village .tavern-glow { opacity: 0; background: radial-gradient(ellipse 55% 35% at 40% 72%, rgba(255, 150, 50, 0.28), transparent 70%); mix-blend-mode: screen; }
+.village[data-theme='tavern'] .tavern { opacity: 1; }
+.village[data-theme='tavern'] .tavern-glow { opacity: 1; animation: hearth 2.6s ease-in-out infinite; }
+.village[data-theme='tavern'] :is(.town, .lantern, .stars, .fog, .glow) { opacity: 0; }
+@keyframes hearth { 0%, 100% { opacity: 0.85; } 30% { opacity: 1; } 55% { opacity: 0.7; } 75% { opacity: 0.95; } }
+.game[data-theme='tavern'] .dock { background: linear-gradient(180deg, transparent, rgba(40, 20, 8, 0.85) 38%); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .dawn { display: none; }
