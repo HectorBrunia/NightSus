@@ -1,4 +1,4 @@
-import { kickPlayer, setConnected, transferHost } from './admin'
+import { kickPlayer, leaveRoom, setConnected, transferHost } from './admin'
 import { castVote, confirmVote, continueToNight, openVoting, playAgain } from './day'
 import { joinRoom, markReady, setAvatar, startGame, toggleReady, updateSettings } from './lobby'
 import { submitNightAction } from './night'
@@ -32,6 +32,8 @@ export function applyAction(s: GameState, a: GameAction, rng: Rng): Result {
       return kickPlayer(s, a.actorId, a.targetId, rng)
     case 'playAgain':
       return playAgain(s, a.actorId)
+    case 'leave':
+      return leaveRoom(s, a.actorId, rng)
     case 'setAvatar':
       return setAvatar(s, a.actorId, a.avatarId)
     case 'toggleReady':

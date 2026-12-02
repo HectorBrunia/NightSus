@@ -477,6 +477,12 @@ p { margin: 0; }
 @keyframes hearth { 0%, 100% { opacity: 0.85; } 30% { opacity: 1; } 55% { opacity: 0.7; } 75% { opacity: 0.95; } }
 .game[data-theme='tavern'] .dock { background: linear-gradient(180deg, transparent, rgba(40, 20, 8, 0.85) 38%); }
 
+/* ---------- Confirmación ---------- */
+.confirm-backdrop { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 24px 16px; background: rgba(10, 12, 24, 0.6); }
+.confirm { width: min(100%, 360px); }
+.confirm .row > .gbtn { flex: 1; }
+.topbar .icon-btn { width: 40px; height: 40px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .dawn { display: none; }

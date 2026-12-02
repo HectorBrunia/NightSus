@@ -76,3 +76,44 @@ export function BottomSheet({ title, open, onClose, children }: { title: string;
     </>
   )
 }
+
+/** Pregunta de sí o no con estética del juego (en vez del diálogo gris del navegador). */
+export function ConfirmDialog({
+  open,
+  title,
+  text,
+  confirmLabel,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean
+  title: string
+  text: string
+  confirmLabel: string
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onCancel])
+  if (!open) return null
+  return (
+    <div className="confirm-backdrop" onClick={onCancel}>
+      <div className="parchment stack center enter confirm" role="alertdialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <h2>{title}</h2>
+        <p>{text}</p>
+        <div className="row">
+          <GameButton variant="secondary" onClick={onCancel}>
+            Cancelar
+          </GameButton>
+          <GameButton variant="danger" onClick={onConfirm}>
+            {confirmLabel}
+          </GameButton>
+        </div>
+      </div>
+    </div>
+  )
+}

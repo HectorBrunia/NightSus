@@ -134,6 +134,21 @@ describe('partida completa por sockets', () => {
     expect((v as any).chat[0]).toMatchObject({ name: 'Ana', text: 'buenas' })
   })
 
+  it('salir de la sala no avisa "te sacaron" y los demás ven la lista actualizada', async () => {
+    const a = new TestClient(url)
+    const b = new TestClient(url)
+    clients.push(a, b)
+    await a.enter('room:create', { name: 'Ana' })
+    await b.enter('room:join', { code: a.code, name: 'Beto' })
+    await a.waitFor((v) => v.players.length === 2)
+    let kicked = false
+    b.socket.on('kicked', () => (kicked = true))
+    expect(await b.act({ type: 'leave' })).toEqual({ ok: true })
+    await a.waitFor((v) => v.players.length === 1)
+    await new Promise((r) => setTimeout(r, 100))
+    expect(kicked).toBe(false)
+  })
+
   it('se juega de punta a punta sin filtrar roles y sobrevive a una recarga', async () => {
     const game: TestClient[] = []
     for (let i = 0; i < 6; i++) game.push(new TestClient(url))

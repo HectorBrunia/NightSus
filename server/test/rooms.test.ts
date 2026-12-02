@@ -138,6 +138,22 @@ describe('RoomManager', () => {
     expect(alive).toBeDefined()
   })
 
+  it('al salir se pierde la sesión, y si sale el último la sala se borra', () => {
+    const { host, others } = fullRoom(2)
+    expect(rm.act(host.code, others[0].playerId, { type: 'leave' })).toEqual({ ok: true })
+    expect(rm.resume(host.code, others[0].token)).toEqual({ error: 'INVALID_TOKEN' })
+    expect(rm.hasRoom(host.code)).toBe(true)
+    expect(rm.act(host.code, host.playerId, { type: 'leave' })).toEqual({ ok: true })
+    expect(rm.hasRoom(host.code)).toBe(false)
+  })
+
+  it('abandonar en plena partida también corta la sesión', () => {
+    const { host, others } = fullRoom(5)
+    rm.act(host.code, host.playerId, { type: 'start' })
+    rm.act(host.code, others[0].playerId, { type: 'leave' })
+    expect(rm.resume(host.code, others[0].token)).toEqual({ error: 'INVALID_TOKEN' })
+  })
+
   it('acciones avisan cambios y devuelven errores del motor', () => {
     const { host, others } = fullRoom()
     changes = []

@@ -16,6 +16,7 @@ import { GameNav } from './components/GameNav'
 import { LoadingScreen, useImagePreload } from './components/LoadingScreen'
 import { VillageBackground, type Theme } from './components/VillageBackground'
 import { GameButton } from './components/ui'
+import { LeaveButton } from './components/LeaveButton'
 
 /** La ambientación sale del estado real de la partida. */
 export function themeFor(view: PlayerView | null): Theme {
@@ -70,7 +71,10 @@ export default function App() {
         ) : view ? (
           <main className="screen">
             <header className="topbar">
-              {view.phase === 'lobby' ? <span /> : <span className="brand">Night Sus</span>}
+              <span className="row" style={{ gap: 10 }}>
+                <LeaveButton view={view} game={game} />
+                {view.phase !== 'lobby' && <span className="brand">Night Sus</span>}
+              </span>
               <span className="chip">Sala {view.code}</span>
             </header>
             <div className="spacer" style={{ height: 'calc(min(100vw, 560px) * 0.12)' }} />

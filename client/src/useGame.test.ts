@@ -45,6 +45,22 @@ it('crear sala guarda la sesión y recibe la vista', async () => {
   await waitFor(() => expect(result.current.view?.code).toBe('WXYZ'))
 })
 
+it('salir avisa al servidor, borra la sesión y vuelve al inicio', async () => {
+  const f = fakeSocket({ 'room:create': { ok: true, code: 'WXYZ', playerId: 'p1', token: 'tok' }, 'game:action': { ok: true } })
+  const { result } = renderHook(() => useGame(f.socket))
+  act(() => result.current.create('Ana'))
+  act(() => f.fire('state', { code: 'WXYZ', phase: 'lobby' }))
+  await act(async () => {
+    await result.current.leave()
+  })
+  expect(f.sent).toContainEqual({ event: 'game:action', payload: { type: 'leave' } })
+  expect(localStorage.getItem(SESSION_KEY)).toBeNull()
+  expect(result.current.view).toBeNull()
+  // Si llega un estado viejo de la sala después de salir, no vuelve a mostrarla.
+  act(() => f.fire('state', { code: 'WXYZ', phase: 'lobby' }))
+  expect(result.current.view).toBeNull()
+})
+
 it('muestra el error en español si no se puede unir', () => {
   const f = fakeSocket({ 'room:join': { ok: false, error: 'ROOM_NOT_FOUND' } })
   const { result } = renderHook(() => useGame(f.socket))

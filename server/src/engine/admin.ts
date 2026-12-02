@@ -16,6 +16,40 @@ export function kickPlayer(s: GameState, actorId: PlayerId, targetId: PlayerId, 
     return ok(next)
   }
   if (!target.alive || next.phase === 'ended') return fail('INVALID_TARGET')
+  eliminate(next, targetId)
+  applyWinner(next)
+  return ok(maybeAdvance(next, rng))
+}
+
+/**
+ * Salir de la sala. En la sala de espera o al final, el jugador se va de la lista.
+ * Con la partida en curso, abandonar cuenta como quedar eliminado (para que la partida no se trabe).
+ * Si se va el anfitrión, el rol pasa al siguiente por orden de ingreso.
+ */
+export function leaveRoom(s: GameState, actorId: PlayerId, rng: Rng): Result {
+  const me = findPlayer(s, actorId)
+  if (!me) return fail('NOT_IN_GAME')
+  const next = structuredClone(s)
+  if (next.phase === 'lobby' || next.phase === 'ended') {
+    next.players = next.players.filter((p) => p.id !== actorId)
+  } else {
+    const p = findPlayer(next, actorId)!
+    p.connected = false
+    if (p.alive) {
+      eliminate(next, actorId)
+      applyWinner(next)
+    }
+  }
+  if (next.hostId === actorId) {
+    const rest = next.players.filter((p) => p.id !== actorId).sort((a, b) => a.joinOrder - b.joinOrder)
+    const heir = rest.find((p) => p.connected) ?? rest[0]
+    if (heir) next.hostId = heir.id
+  }
+  return ok(maybeAdvance(next, rng))
+}
+
+/** Deja a un jugador fuera de la partida en curso. Muta `next`. */
+function eliminate(next: GameState, targetId: PlayerId): void {
   findPlayer(next, targetId)!.alive = false
   delete next.nightActions[targetId]
   delete next.votes[targetId]
@@ -28,8 +62,6 @@ export function kickPlayer(s: GameState, actorId: PlayerId, targetId: PlayerId, 
   for (const [actor, t] of Object.entries(next.votes)) if (t === targetId) delete next.votes[actor]
   next.confirmedVotes = next.confirmedVotes.filter((id) => id !== targetId && id in next.votes)
   next.readyIds = next.readyIds.filter((id) => id !== targetId)
-  applyWinner(next)
-  return ok(maybeAdvance(next, rng))
 }
 
 /** Si la fase actual ya no espera a ningún vivo, avanza. Muta y devuelve `s`. */

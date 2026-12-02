@@ -22,6 +22,7 @@ const ACTION_TYPES = new Set<ClientAction['type']>([
   'playAgain',
   'setAvatar',
   'toggleReady',
+  'leave',
 ])
 
 const channel = (code: string, playerId: PlayerId) => `player:${code}:${playerId}`
@@ -142,6 +143,15 @@ export function createServer(opts: { rng?: Rng; staticDir?: string } = {}) {
       const { code, playerId } = socket.data
       if (!code || !playerId) return ack({ ok: false, error: 'NOT_IN_GAME' })
       if (!a || typeof a !== 'object' || !ACTION_TYPES.has(a.type)) return ack({ ok: false, error: 'WRONG_PHASE' })
+      if (a.type === 'leave') {
+        // Sale de su canal antes de actuar: así no le llega el aviso de "te sacaron".
+        const ch = channel(code, playerId)
+        socket.leave(ch)
+        socket.data = {}
+        const left = (sockets.get(ch) ?? 1) - 1
+        if (left > 0) sockets.set(ch, left)
+        else sockets.delete(ch)
+      }
       const r = rooms.act(code, playerId, a)
       ack('error' in r ? { ok: false, error: r.error } : { ok: true })
     })

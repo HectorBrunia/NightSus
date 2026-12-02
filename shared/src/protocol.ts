@@ -23,6 +23,8 @@ export type ClientAction =
   | { type: 'playAgain' }
   | { type: 'setAvatar'; avatarId: string }
   | { type: 'toggleReady' }
+  /** Salir de la sala (con la partida en curso, cuenta como abandonar). */
+  | { type: 'leave' }
 
 export type ErrorCode =
   | 'ROOM_NOT_FOUND'

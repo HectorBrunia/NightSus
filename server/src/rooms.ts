@@ -163,6 +163,14 @@ export class RoomManager {
     if (!room) return { error: 'ROOM_NOT_FOUND' }
     const r = applyAction(room.state, { ...action, actorId: playerId } as GameAction, this.rng)
     if (!r.ok) return { error: r.error }
+    if (action.type === 'leave') {
+      for (const [t, id] of room.tokens) if (id === playerId) room.tokens.delete(t)
+      room.disconnectedAt.delete(playerId)
+      if (r.state.players.length === 0) {
+        this.rooms.delete(code)
+        return { ok: true }
+      }
+    }
     // Un jugador sacado en el lobby pierde su sesión.
     for (const [t, id] of room.tokens) if (!r.state.players.some((p) => p.id === id)) room.tokens.delete(t)
     this.commit(code, room, r.state)

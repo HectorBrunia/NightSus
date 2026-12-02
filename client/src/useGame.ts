@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ERROR_MESSAGES,
   type ClientAction,
@@ -37,12 +37,15 @@ export function useGame(socket: GameSocket) {
   const [lastError, setLastError] = useState<ErrorCode | null>(null)
   const [rejoinPending, setRejoinPending] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  /** Después de salir, se ignoran los estados viejos de la sala hasta entrar a otra. */
+  const left = useRef(false)
 
   const fail = useCallback((e: ErrorCode | null) => setLastError(e), [])
 
   const onRoomAck = useCallback(
     (r: { ok: true; code: string; token: string } | { ok: false; error: ErrorCode }) => {
       if (r.ok) {
+        left.current = false
         saveSession({ code: r.code, token: r.token })
         fail(null)
       } else fail(r.error)
@@ -51,7 +54,9 @@ export function useGame(socket: GameSocket) {
   )
 
   useEffect(() => {
-    const onState = (v: PlayerView) => setView(v)
+    const onState = (v: PlayerView) => {
+      if (!left.current) setView(v)
+    }
     const onApproved = (p: { code: string; token: string }) => {
       setRejoinPending(false)
       saveSession({ code: p.code, token: p.token })
@@ -126,11 +131,13 @@ export function useGame(socket: GameSocket) {
     [socket],
   )
 
-  const leave = useCallback(() => {
+  const leave = useCallback(async () => {
+    left.current = true
+    await new Promise<ActResult>((resolve) => socket.emit('game:action', { type: 'leave' }, resolve))
     saveSession(null)
     setView(null)
     fail(null)
-  }, [fail])
+  }, [socket, fail])
 
   return {
     view,
